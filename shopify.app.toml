@@ -1,7 +1,7 @@
 # Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
 
 client_id = "9a942b8efd57649ca02db0708024b8cc"
-name = "smart-bundle-upsell"
+name = "Smart Bundle Upsell"
 application_url = "https://example.com"
 embedded = true
 

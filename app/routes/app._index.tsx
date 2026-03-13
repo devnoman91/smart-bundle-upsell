@@ -95,7 +95,7 @@ export default function Index() {
       {/* Header */}
       <div style={{ marginBottom: "15px" }}>
         <h1 style={{ margin: "0", fontSize: "24px", fontWeight: "600", color: "#434342" }}>
-     Bundle Sales
+     Smart Bundle Upsell
         </h1>
       </div>
 
