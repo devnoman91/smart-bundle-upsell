@@ -28,12 +28,13 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     // Get current plan from Prisma cache
     let currentPlan = null;
     try {
-      const subscription = await prisma.subscription.findUnique({
-        where: { shop: session.shop },
-      });
-      if (subscription) {
-        currentPlan = subscription.planName;
-      }
+      // TODO: Re-enable once Subscription model is created
+      // const subscription = await prisma.subscription.findUnique({
+      //   where: { shop: session.shop },
+      // });
+      // if (subscription) {
+      //   currentPlan = subscription.planName;
+      // }
     } catch (dbError) {
       console.warn("Error reading subscription from cache:", dbError);
     }

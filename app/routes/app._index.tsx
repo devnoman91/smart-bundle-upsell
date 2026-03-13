@@ -5,22 +5,29 @@ import { authenticate } from "../shopify.server";
 import { boundary } from "@shopify/shopify-app-react-router/server";
 import prisma from "../db.server";
 import { useToast } from "../hooks/useToast";
+import { ensureCartTransformEnabled } from "../utils/cart-transform.server";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { session } = await authenticate.admin(request);
-  
+
+  // Ensure cart transform is enabled for this store
+  if (session) {
+    await ensureCartTransformEnabled(session);
+  }
+
   let planInfo = null;
   try {
     if (session?.shop) {
-      const subscription = await prisma.subscription.findUnique({
-        where: { shop: session.shop },
-      });
-      if (subscription) {
-        planInfo = {
-          planName: subscription.planName,
-          status: subscription.status,
-        };
-      }
+      // TODO: Re-enable once Subscription model is created
+      // const subscription = await prisma.subscription.findUnique({
+      //   where: { shop: session.shop },
+      // });
+      // if (subscription) {
+      //   planInfo = {
+      //     planName: subscription.planName,
+      //     status: subscription.status,
+      //   };
+      // }
     }
   } catch (error) {
     console.warn("Error reading subscription:", error);
@@ -39,9 +46,10 @@ export default function Index() {
   React.useEffect(() => {
     if (!subscriptionLoaded) {
       setSubscriptionLoaded(true);
-      if (planInfo === null) {
-        showError("Could not load your subscription information. Please refresh the page.");
-      }
+      // TODO: Re-enable subscription check once billing is set up
+      // if (planInfo === null) {
+      //   showError("Could not load your subscription information. Please refresh the page.");
+      // }
     }
   }, [planInfo, subscriptionLoaded, showError]);
 

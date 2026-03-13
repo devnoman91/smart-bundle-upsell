@@ -754,7 +754,7 @@
 
     // Consolidate all products into a SINGLE request for better drawer support
     const payload = {
-      items: productsToAdd.map(product => {
+      items: productsToAdd.map((product, idx) => {
         let variantId = product.variantId || product.productId;
         if (variantId.includes('gid://')) {
           variantId = variantId.split('/').pop();
@@ -765,13 +765,13 @@
           properties: {
             _bundle_id: bundleId,
             _bundle_type: 'bundle_add_to_cart',
-            'Bundle': bundleTitle,
+            _bundle_title: bundleTitle,
             'Included Product': product.title,
             _bundle_discount_type: discountType,
             _bundle_discount_amount: discountType === 'fixed' ? discountValue : '',
             _bundle_discount_percentage: discountType === 'percentage' ? discountValue : '',
             _bundle_parent_variant_id: parentVariantId,
-            _component_images: index === 0 ? JSON.stringify(productsToAdd.map(p => ({
+            _component_images: idx === 0 ? JSON.stringify(productsToAdd.map(p => ({
               title: p.title,
               image: p.image || p.featured_image
             }))) : ''
