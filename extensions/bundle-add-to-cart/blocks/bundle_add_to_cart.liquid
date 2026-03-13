@@ -783,6 +783,26 @@
 
     console.log('[Bundle Block] Consolidated Payload:', JSON.stringify(payload, null, 2));
 
+    // Store bundle info in window object for cart drawer display
+    if (!window.bundleCart) {
+      window.bundleCart = [];
+    }
+    const bundleInfo = {
+      bundleId: bundleId,
+      bundleTitle: bundleTitle,
+      discountType: discountType,
+      discountValue: discountValue,
+      products: productsToAdd,
+      variantIds: productsToAdd.map(p => {
+        let id = p.variantId || p.productId;
+        if (id.includes('gid://')) return id.split('/').pop();
+        return id;
+      }),
+      timestamp: Date.now()
+    };
+    window.bundleCart.push(bundleInfo);
+    console.log('[Bundle Block] Stored bundle info in window.bundleCart:', window.bundleCart);
+
     fetch(window.Shopify.routes.root + 'cart/add.js', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -791,7 +811,7 @@
     .then(res => res.json())
     .then(data => {
       console.log('[Bundle Block] Consolidated Cart API full response:', data);
-      
+
       if (data.status === 422 || data.errors) {
         console.error('[Bundle Block] Cart API Error Details:', data.description || data.errors);
         throw new Error(data.description || data.errors || 'Cart API error');

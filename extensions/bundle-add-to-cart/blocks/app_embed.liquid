@@ -1,26 +1,247 @@
 {% comment %}
   App Embed block for handling global cart events and drawer updates
+  ENHANCED: Uses Storefront API to fetch bundle attributes and style cart drawer
 {% endcomment %}
+
+<style>
+  /* Bundle Styling for Cart Drawer */
+  .bundle-line-group {
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 12px;
+    background: #fafafa;
+  }
+
+  .bundle-line-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+  }
+
+  .bundle-line-title {
+    font-weight: 600;
+    font-size: 14px;
+    color: #111827;
+  }
+
+  .bundle-line-toggle {
+    background: none;
+    border: none;
+    color: #008060;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 0;
+    text-decoration: underline;
+  }
+
+  .bundle-line-toggle:hover {
+    color: #006d4d;
+  }
+
+  .bundle-line-items {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #e5e7eb;
+  }
+
+  .bundle-line-items.hidden {
+    display: none;
+  }
+
+  .bundle-line-item {
+    font-size: 12px;
+    color: #6b7280;
+    padding: 4px 0;
+    margin-left: 8px;
+  }
+</style>
 
 <script>
   window.addEventListener('load', () => {
     console.log('[Bundle App] App Embed loaded');
-    
-    // Global listener for cart additions to trigger drawer if possible
-    document.addEventListener('bundle:added_to_cart', (event) => {
-      console.log('[Bundle App] bundle:added_to_cart received. Starting bulletproof refetch...');
-      
+
+    // Get cart ID from meta tag or window variable
+    function getCartId() {
+      const metaTag = document.querySelector('meta[property="cart-id"]');
+      if (metaTag) return metaTag.getAttribute('content');
+      if (window.Shopify?.cart?.token) return `gid://shopify/Cart/${window.Shopify.cart.token}`;
+      return null;
+    }
+
+    // Get bundle info from window object
+    function getBundleInfo() {
+      const bundles = window.bundleCart || [];
+      console.log('[Bundle App] Retrieved bundles from window.bundleCart:', bundles);
+      return bundles;
+    }
+
+    // Fetch cart data with bundle attributes
+    async function fetchCartWithBundles() {
+      try {
+        const cartResponse = await fetch('/cart.js');
+        const cartData = await cartResponse.json();
+
+        console.log('[Bundle App] Current cart:', cartData);
+
+        // Get bundle info from window
+        const bundleInfos = getBundleInfo();
+
+        if (bundleInfos.length === 0) {
+          console.log('[Bundle App] No bundle info available');
+          return { bundleGroups: new Map() };
+        }
+
+        // Create bundle groups by matching variant IDs
+        const bundleGroups = new Map();
+        cartData.items?.forEach((item) => {
+          const variantIdStr = String(item.variant_id);
+
+          // Find matching bundle by variant ID
+          const matchingBundle = bundleInfos.find(b =>
+            b.variantIds?.includes(variantIdStr)
+          );
+
+          if (matchingBundle) {
+            if (!bundleGroups.has(matchingBundle.bundleId)) {
+              bundleGroups.set(matchingBundle.bundleId, {
+                title: matchingBundle.bundleTitle,
+                items: [],
+                discountType: matchingBundle.discountType,
+                discountValue: matchingBundle.discountValue
+              });
+            }
+            bundleGroups.get(matchingBundle.bundleId).items.push(item);
+            console.log(`[Bundle App] Matched item ${item.product_title} to bundle "${matchingBundle.bundleTitle}"`);
+          }
+        });
+
+        console.log('[Bundle App] Found bundles:', bundleGroups.size);
+        bundleGroups.forEach((group, id) => {
+          console.log(`[Bundle App] Bundle "${group.title}" has ${group.items.length} items`);
+        });
+
+        return { bundleGroups };
+      } catch (error) {
+        console.error('[Bundle App] Error fetching cart:', error);
+        return { bundleGroups: new Map() };
+      }
+    }
+
+    // Enhance cart drawer with bundle styling
+    async function enhanceCartDrawer() {
+      const { bundleGroups } = await fetchCartWithBundles();
+
+      if (bundleGroups.size === 0) {
+        console.log('[Bundle App] No bundles found in cart');
+        return;
+      }
+
+      // Find the cart drawer item container
+      const cartItemsContainer = document.querySelector('[class*="CartItems"]') ||
+                                 document.querySelector('.cart-drawer__items') ||
+                                 document.querySelector('#CartItems') ||
+                                 document.querySelector('[role="main"]');
+
+      if (!cartItemsContainer) {
+        console.log('[Bundle App] Could not find cart items container');
+        return;
+      }
+
+      bundleGroups.forEach((bundleGroup, bundleId) => {
+        if (bundleGroup.items.length === 0) return;
+
+        console.log(`[Bundle App] Styling bundle "${bundleGroup.title}" with ${bundleGroup.items.length} items`);
+
+        // Find all cart line items that belong to this bundle
+        const bundleItems = bundleGroup.items;
+        const cartLines = Array.from(document.querySelectorAll('[data-cart-item-key]'));
+
+        // Match cart lines to bundle items by variant_id
+        const matchedLines = cartLines.filter(line => {
+          const lineText = line.textContent.toLowerCase();
+          return bundleItems.some(item => lineText.includes(item.product_title?.toLowerCase()));
+        });
+
+        if (matchedLines.length > 1) {
+          const [parentLine, ...childLines] = matchedLines;
+
+          // Add bundle styling to parent
+          parentLine.classList.add('bundle-line-group');
+
+          // Create header with bundle info
+          const header = document.createElement('div');
+          header.className = 'bundle-line-header';
+          header.style.marginBottom = '8px';
+
+          const titleEl = document.createElement('div');
+          titleEl.className = 'bundle-line-title';
+          titleEl.textContent = `📦 ${bundleGroup.title}`;
+          titleEl.style.marginBottom = '0';
+
+          const toggleBtn = document.createElement('button');
+          toggleBtn.className = 'bundle-line-toggle';
+          toggleBtn.textContent = `Hide ${childLines.length} item${childLines.length !== 1 ? 's' : ''}`;
+          toggleBtn.type = 'button';
+          toggleBtn.style.marginLeft = 'auto';
+
+          header.appendChild(titleEl);
+          header.appendChild(toggleBtn);
+
+          // Create hidden items list
+          const itemsContainer = document.createElement('div');
+          itemsContainer.className = 'bundle-line-items hidden';
+          itemsContainer.style.display = 'none';
+
+          childLines.forEach(line => {
+            const itemEl = document.createElement('div');
+            itemEl.className = 'bundle-line-item';
+            itemEl.textContent = `  • ${line.querySelector('[class*="product"]')?.textContent || 'Product'}`;
+            itemsContainer.appendChild(itemEl);
+          });
+
+          // Toggle functionality
+          toggleBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            itemsContainer.style.display = itemsContainer.style.display === 'none' ? 'block' : 'none';
+            toggleBtn.textContent = itemsContainer.style.display === 'none'
+              ? `Show ${childLines.length} item${childLines.length !== 1 ? 's' : ''}`
+              : `Hide ${childLines.length} item${childLines.length !== 1 ? 's' : ''}`;
+          });
+
+          // Insert elements into parent line
+          const parentContent = parentLine.querySelector('[class*="cart"]') || parentLine.firstChild;
+          if (parentContent) {
+            parentContent.insertBefore(header, parentContent.firstChild);
+            parentContent.insertBefore(itemsContainer, header.nextSibling);
+          }
+
+          // Hide child lines in drawer
+          childLines.forEach(line => {
+            line.style.display = 'none';
+          });
+
+          console.log(`[Bundle App] ✅ Styled bundle with ${childLines.length} hidden items`);
+        }
+      });
+    }
+
+    // Listen for cart updates
+    document.addEventListener('bundle:added_to_cart', async (event) => {
+      console.log('[Bundle App] bundle:added_to_cart received');
+
       const sectionsToRefetch = ['cart-drawer', 'cart-icon-bubble'];
-      
-      // Fetch fresh server-rendered HTML for the sections
-      Promise.all(sectionsToRefetch.map(sectionId => 
+
+      Promise.all(sectionsToRefetch.map(sectionId =>
         fetch(`/?section_id=${sectionId}`)
           .then(res => res.text())
           .then(html => ({ id: sectionId, html }))
       )).then(results => {
         results.forEach(result => {
           if (!result.html) return;
-          
+
           if (result.id === 'cart-icon-bubble') {
             const bubbleContainer = document.getElementById('cart-icon-bubble');
             if (bubbleContainer) {
@@ -31,7 +252,7 @@
               console.log('[Bundle App] Bubble updated');
             }
           }
-          
+
           if (result.id === 'cart-drawer') {
             const cartDrawer = document.querySelector('cart-drawer');
             if (cartDrawer) {
@@ -39,41 +260,40 @@
               const doc = parser.parseFromString(result.html, 'text/html');
               const newInner = doc.querySelector('#CartDrawer');
               const currentInner = document.querySelector('#CartDrawer');
-              
+
               if (newInner && currentInner) {
-                // Manually inject the inner content
                 currentInner.innerHTML = newInner.innerHTML;
                 cartDrawer.classList.remove('is-empty');
                 console.log('[Bundle App] Drawer injected');
-                
-                // Force open logic
+
+                // Enhance with bundle styling
                 setTimeout(() => {
-                  // 1. Try native component method
+                  enhanceCartDrawer();
+                }, 100);
+
+                setTimeout(() => {
                   if (typeof cartDrawer.open === 'function') {
                     cartDrawer.open();
-                  } 
-                  
-                  // 2. Ensure visibility and sync attributes/classes
+                  }
                   cartDrawer.classList.add('active');
                   cartDrawer.style.visibility = 'visible';
                   document.body.classList.add('overflow-hidden');
-                  
-                  // 3. Accessibility sync
-                  const innerDialog = cartDrawer.querySelector('.drawer__inner');
-                  if (innerDialog) innerDialog.setAttribute('aria-hidden', 'false');
-                  
-                  console.log('[Bundle App] Drawer forced open');
+                  console.log('[Bundle App] Drawer opened');
                 }, 50);
               }
             }
           }
         });
-      }).catch(err => console.error('[Bundle App] Error refetching sections:', err));
+      }).catch(err => console.error('[Bundle App] Error:', err));
 
-      // Trigger standard refresh for any other theme listeners
       document.dispatchEvent(new CustomEvent('cart:updated', { detail: { cart: event.detail.cart } }));
       document.dispatchEvent(new CustomEvent('cart:refresh'));
     });
+
+    // Apply on initial load
+    setTimeout(() => {
+      enhanceCartDrawer();
+    }, 500);
   });
 </script>
 
