@@ -1,61 +1,71 @@
 {% comment %}
   App Embed block for handling global cart events and drawer updates
-  ENHANCED: Uses Storefront API to fetch bundle attributes and style cart drawer
+  SIMPLIFIED: CSS styling for bundle display in cart drawer
 {% endcomment %}
 
 <style>
-  /* Bundle Styling for Cart Drawer */
-  .bundle-line-group {
+  /* Bundle Item Styling in Cart Drawer */
+  [data-bundle-item="true"] {
     border: 2px solid #e5e7eb;
-    border-radius: 8px;
-    padding: 12px;
-    margin-bottom: 12px;
+    border-radius: 12px;
+    padding: 16px;
     background: #fafafa;
+    margin-bottom: 12px;
   }
 
-  .bundle-line-header {
+  .bundle-cart-wrapper {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 8px;
+    gap: 16px;
   }
 
-  .bundle-line-title {
+  .bundle-cart-image {
+    flex-shrink: 0;
+    width: 80px;
+    height: 80px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #e5e7eb;
+  }
+
+  .bundle-cart-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .bundle-cart-content {
+    flex: 1;
+  }
+
+  .bundle-cart-title {
+    font-size: 18px;
     font-weight: 600;
-    font-size: 14px;
     color: #111827;
+    margin: 0 0 8px 0;
   }
 
-  .bundle-line-toggle {
-    background: none;
-    border: none;
-    color: #008060;
-    cursor: pointer;
-    font-size: 12px;
-    font-weight: 500;
-    padding: 0;
-    text-decoration: underline;
-  }
-
-  .bundle-line-toggle:hover {
-    color: #006d4d;
-  }
-
-  .bundle-line-items {
-    margin-top: 8px;
-    padding-top: 8px;
-    border-top: 1px solid #e5e7eb;
-  }
-
-  .bundle-line-items.hidden {
-    display: none;
-  }
-
-  .bundle-line-item {
-    font-size: 12px;
+  .bundle-cart-items {
+    font-size: 13px;
     color: #6b7280;
-    padding: 4px 0;
-    margin-left: 8px;
+    line-height: 1.6;
+    margin-top: 8px;
+  }
+
+  .bundle-cart-items div {
+    margin: 4px 0;
+  }
+
+  .bundle-cart-items div:before {
+    content: "• ";
+    color: #008060;
+    font-weight: 600;
+  }
+
+  .bundle-cart-price {
+    font-size: 16px;
+    font-weight: 700;
+    color: #111827;
+    margin-top: 8px;
   }
 </style>
 
@@ -63,173 +73,140 @@
   window.addEventListener('load', () => {
     console.log('[Bundle App] App Embed loaded');
 
-    // Get cart ID from meta tag or window variable
-    function getCartId() {
-      const metaTag = document.querySelector('meta[property="cart-id"]');
-      if (metaTag) return metaTag.getAttribute('content');
-      if (window.Shopify?.cart?.token) return `gid://shopify/Cart/${window.Shopify.cart.token}`;
-      return null;
-    }
-
-    // Get bundle info from window object
-    function getBundleInfo() {
-      const bundles = window.bundleCart || [];
-      console.log('[Bundle App] Retrieved bundles from window.bundleCart:', bundles);
-      return bundles;
-    }
-
-    // Fetch cart data with bundle attributes
-    async function fetchCartWithBundles() {
+    // Fetch bundles from API for persistent styling
+    async function fetchBundlesFromAPI() {
       try {
-        const cartResponse = await fetch('/cart.js');
-        const cartData = await cartResponse.json();
+        const shop = document.querySelector('[data-shop]')?.dataset.shop ||
+                    window.location.hostname;
+        const apiUrl = `/apps/bundles?shop=${encodeURIComponent(shop)}&bundleType=bundle-add-to-cart`;
 
-        console.log('[Bundle App] Current cart:', cartData);
-
-        // Get bundle info from window
-        const bundleInfos = getBundleInfo();
-
-        if (bundleInfos.length === 0) {
-          console.log('[Bundle App] No bundle info available');
-          return { bundleGroups: new Map() };
+        const response = await fetch(apiUrl);
+        if (!response.ok) {
+          console.log('[Bundle App] Could not fetch bundles from API');
+          return [];
         }
 
-        // Create bundle groups by matching variant IDs
-        const bundleGroups = new Map();
-        cartData.items?.forEach((item) => {
-          const variantIdStr = String(item.variant_id);
-
-          // Find matching bundle by variant ID
-          const matchingBundle = bundleInfos.find(b =>
-            b.variantIds?.includes(variantIdStr)
-          );
-
-          if (matchingBundle) {
-            if (!bundleGroups.has(matchingBundle.bundleId)) {
-              bundleGroups.set(matchingBundle.bundleId, {
-                title: matchingBundle.bundleTitle,
-                items: [],
-                discountType: matchingBundle.discountType,
-                discountValue: matchingBundle.discountValue
-              });
-            }
-            bundleGroups.get(matchingBundle.bundleId).items.push(item);
-            console.log(`[Bundle App] Matched item ${item.product_title} to bundle "${matchingBundle.bundleTitle}"`);
-          }
-        });
-
-        console.log('[Bundle App] Found bundles:', bundleGroups.size);
-        bundleGroups.forEach((group, id) => {
-          console.log(`[Bundle App] Bundle "${group.title}" has ${group.items.length} items`);
-        });
-
-        return { bundleGroups };
+        const data = await response.json();
+        console.log('[Bundle App] Fetched bundles from API:', data.bundles?.length || 0);
+        return data.bundles || [];
       } catch (error) {
-        console.error('[Bundle App] Error fetching cart:', error);
-        return { bundleGroups: new Map() };
+        console.log('[Bundle App] Error fetching bundles:', error);
+        return [];
       }
     }
 
-    // Enhance cart drawer with bundle styling
-    async function enhanceCartDrawer() {
-      const { bundleGroups } = await fetchCartWithBundles();
+    // Style bundle items in cart drawer (with retry for slow DOM rendering)
+    async function styleBundleItems(retryCount = 0) {
+      // Get bundles from API (persistent) or fallback to window.bundleCart
+      let bundles = await fetchBundlesFromAPI();
+      if (bundles.length === 0) {
+        bundles = window.bundleCart || [];
+      }
 
-      if (bundleGroups.size === 0) {
-        console.log('[Bundle App] No bundles found in cart');
+      if (bundles.length === 0) {
+        console.log('[Bundle App] No bundles available');
         return;
       }
 
-      // Find the cart drawer item container
-      const cartItemsContainer = document.querySelector('[class*="CartItems"]') ||
-                                 document.querySelector('.cart-drawer__items') ||
-                                 document.querySelector('#CartItems') ||
-                                 document.querySelector('[role="main"]');
+      console.log('[Bundle App] Bundles available:', bundles.length);
 
-      if (!cartItemsContainer) {
-        console.log('[Bundle App] Could not find cart items container');
+      // Find cart item rows by ID pattern (most reliable)
+      let cartItems = document.querySelectorAll('[id^="CartDrawer-Item-"]');
+
+      // Fallback if above doesn't work
+      if (cartItems.length === 0) {
+        cartItems = document.querySelectorAll('tr.cart-item');
+      }
+      if (cartItems.length === 0) {
+        cartItems = document.querySelectorAll('[data-cart-item-key]');
+      }
+
+      console.log('[Bundle App] Cart items found:', cartItems.length, 'Retry:', retryCount);
+
+      // Retry if no items found yet (DOM might not be ready)
+      if (cartItems.length === 0 && retryCount < 5) {
+        console.log('[Bundle App] No cart items found, retrying in 200ms...');
+        setTimeout(() => styleBundleItems(retryCount + 1), 200);
         return;
       }
 
-      bundleGroups.forEach((bundleGroup, bundleId) => {
-        if (bundleGroup.items.length === 0) return;
+      cartItems.forEach((item, idx) => {
+        console.log(`[Bundle App] Processing cart item ${idx}`);
 
-        console.log(`[Bundle App] Styling bundle "${bundleGroup.title}" with ${bundleGroup.items.length} items`);
+        // Get variant ID from link href
+        let variantId = null;
+        const link = item.querySelector('a[href*="variant="]');
 
-        // Find all cart line items that belong to this bundle
-        const bundleItems = bundleGroup.items;
-        const cartLines = Array.from(document.querySelectorAll('[data-cart-item-key]'));
+        if (link) {
+          const href = link.getAttribute('href') || '';
+          const variantMatch = href.match(/variant=(\d+)/);
+          variantId = variantMatch ? variantMatch[1] : null;
+          console.log('[Bundle App] Extracted variant ID from href:', variantId);
+        }
 
-        // Match cart lines to bundle items by variant_id
-        const matchedLines = cartLines.filter(line => {
-          const lineText = line.textContent.toLowerCase();
-          return bundleItems.some(item => lineText.includes(item.product_title?.toLowerCase()));
+        if (!variantId) {
+          console.log('[Bundle App] Could not extract variant ID from item', idx);
+          return;
+        }
+
+        // Find matching bundle by checking if this variant is in any bundle
+        const matchingBundle = bundles.find(b => {
+          // Check both formats: window.bundleCart (variantIds) and API (products with variantId)
+          const isInBundle =
+            b.variantIds?.includes(variantId) ||
+            b.products?.some(p => {
+              const pVariantId = String(p.variantId).split('/').pop();
+              return pVariantId === variantId;
+            });
+
+          return isInBundle;
         });
 
-        if (matchedLines.length > 1) {
-          const [parentLine, ...childLines] = matchedLines;
+        if (!matchingBundle) {
+          console.log(`[Bundle App] No bundle found for variant ${variantId}`);
+          return;
+        }
 
-          // Add bundle styling to parent
-          parentLine.classList.add('bundle-line-group');
+        const bundleTitle = matchingBundle.bundleTitle || matchingBundle.title;
+        const bundleProducts = matchingBundle.products || [];
 
-          // Create header with bundle info
-          const header = document.createElement('div');
-          header.className = 'bundle-line-header';
-          header.style.marginBottom = '8px';
+        console.log(`[Bundle App] ✅ Found bundle match: "${bundleTitle}" for variant ${variantId}`);
 
-          const titleEl = document.createElement('div');
-          titleEl.className = 'bundle-line-title';
-          titleEl.textContent = `📦 ${bundleGroup.title}`;
-          titleEl.style.marginBottom = '0';
+        // Mark as bundle item
+        item.setAttribute('data-bundle-item', 'true');
 
-          const toggleBtn = document.createElement('button');
-          toggleBtn.className = 'bundle-line-toggle';
-          toggleBtn.textContent = `Hide ${childLines.length} item${childLines.length !== 1 ? 's' : ''}`;
-          toggleBtn.type = 'button';
-          toggleBtn.style.marginLeft = 'auto';
+        // Get image from cart item
+        const imgEl = item.querySelector('img');
+        const imgUrl = imgEl?.src || '';
 
-          header.appendChild(titleEl);
-          header.appendChild(toggleBtn);
+        // Create bundle display HTML
+        const bundleHTML = `
+          <div class="bundle-cart-wrapper">
+            ${imgUrl ? `<div class="bundle-cart-image"><img src="${imgUrl}" alt="${bundleTitle}"></div>` : ''}
+            <div class="bundle-cart-content">
+              <h3 class="bundle-cart-title">📦 ${bundleTitle}</h3>
+              <div class="bundle-cart-items">
+                ${bundleProducts.map(p => `<div>${p.title}</div>`).join('')}
+              </div>
+            </div>
+          </div>
+        `;
 
-          // Create hidden items list
-          const itemsContainer = document.createElement('div');
-          itemsContainer.className = 'bundle-line-items hidden';
-          itemsContainer.style.display = 'none';
+        // Find details cell and insert bundle styling
+        const detailsCell = item.querySelector('.cart-item__details');
 
-          childLines.forEach(line => {
-            const itemEl = document.createElement('div');
-            itemEl.className = 'bundle-line-item';
-            itemEl.textContent = `  • ${line.querySelector('[class*="product"]')?.textContent || 'Product'}`;
-            itemsContainer.appendChild(itemEl);
-          });
-
-          // Toggle functionality
-          toggleBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            itemsContainer.style.display = itemsContainer.style.display === 'none' ? 'block' : 'none';
-            toggleBtn.textContent = itemsContainer.style.display === 'none'
-              ? `Show ${childLines.length} item${childLines.length !== 1 ? 's' : ''}`
-              : `Hide ${childLines.length} item${childLines.length !== 1 ? 's' : ''}`;
-          });
-
-          // Insert elements into parent line
-          const parentContent = parentLine.querySelector('[class*="cart"]') || parentLine.firstChild;
-          if (parentContent) {
-            parentContent.insertBefore(header, parentContent.firstChild);
-            parentContent.insertBefore(itemsContainer, header.nextSibling);
-          }
-
-          // Hide child lines in drawer
-          childLines.forEach(line => {
-            line.style.display = 'none';
-          });
-
-          console.log(`[Bundle App] ✅ Styled bundle with ${childLines.length} hidden items`);
+        if (detailsCell && !item.classList.contains('bundle-styled')) {
+          detailsCell.insertAdjacentHTML('afterbegin', bundleHTML);
+          item.classList.add('bundle-styled');
+          console.log(`[Bundle App] ✅ Styled bundle "${bundleTitle}"`);
+        } else if (!detailsCell) {
+          console.log('[Bundle App] Could not find details cell');
         }
       });
     }
 
     // Listen for cart updates
-    document.addEventListener('bundle:added_to_cart', async (event) => {
+    document.addEventListener('bundle:added_to_cart', (event) => {
       console.log('[Bundle App] bundle:added_to_cart received');
 
       const sectionsToRefetch = ['cart-drawer', 'cart-icon-bubble'];
@@ -266,9 +243,9 @@
                 cartDrawer.classList.remove('is-empty');
                 console.log('[Bundle App] Drawer injected');
 
-                // Enhance with bundle styling
+                // Style bundle items after drawer loads
                 setTimeout(() => {
-                  enhanceCartDrawer();
+                  styleBundleItems();
                 }, 100);
 
                 setTimeout(() => {
@@ -290,9 +267,9 @@
       document.dispatchEvent(new CustomEvent('cart:refresh'));
     });
 
-    // Apply on initial load
+    // Apply styling on initial load
     setTimeout(() => {
-      enhanceCartDrawer();
+      styleBundleItems();
     }, 500);
   });
 </script>
