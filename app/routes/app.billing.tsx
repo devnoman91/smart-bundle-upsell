@@ -1,0 +1,257 @@
+import React from "react";
+import type { HeadersFunction, LoaderFunctionArgs, ActionFunctionArgs } from "react-router";
+import { Form, useLoaderData, useActionData } from "react-router";
+import { authenticate } from "../shopify.server";
+import { boundary } from "@shopify/shopify-app-react-router/server";
+import { getCurrentPlan, requestPlan, cancelPlan } from "../services/billing.server";
+import { useToast } from "../hooks/useToast";
+
+export const loader = async ({ request }: LoaderFunctionArgs) => {
+  await authenticate.admin(request);
+  const url = new URL(request.url);
+  const justSubscribed = url.searchParams.get("success") === "true";
+
+  try {
+    const subscription = await getCurrentPlan(request);
+    return { subscription, justSubscribed };
+  } catch (error) {
+    console.error("Error loading subscription:", error);
+    return { subscription: null, justSubscribed };
+  }
+};
+
+export const action = async ({ request }: ActionFunctionArgs) => {
+  if (request.method !== "POST") {
+    return null;
+  }
+
+  const formData = await request.formData();
+  const intent = formData.get("intent");
+  const planName = formData.get("planName") as string;
+
+  if (intent === "subscribe" && planName) {
+    try {
+      return await requestPlan(request, planName as any);
+    } catch (error) {
+      console.error("Error requesting plan:", error);
+      return { error: "Failed to start subscription" };
+    }
+  }
+
+  if (intent === "cancel") {
+    try {
+      await cancelPlan(request);
+      return { success: "Plan cancelled" };
+    } catch (error) {
+      console.error("Error cancelling plan:", error);
+      return { error: "Failed to cancel plan" };
+    }
+  }
+
+  return null;
+};
+
+export default function Billing() {
+  const { subscription, justSubscribed } = useLoaderData<typeof loader>();
+  const actionData = useActionData<typeof action>();
+  const { showSuccess, showError } = useToast();
+  const [expandedFaq, setExpandedFaq] = React.useState<number | null>(null);
+
+  React.useEffect(() => {
+    if (justSubscribed) {
+      showSuccess("Subscription activated! Your 14-day trial has started.");
+    }
+    if (actionData?.success) {
+      showSuccess(actionData.success);
+    }
+    if (actionData?.error) {
+      showError(actionData.error);
+    }
+  }, [justSubscribed, actionData?.success, actionData?.error, showSuccess, showError]);
+
+  const plans = [
+    {
+      id: "kickstart_koala",
+      name: "Kickstart Koala",
+      description: "Ideal for stores just starting with bundles.",
+      price: 5,
+      features: [
+        "Up to £100 bundle revenue/mo",
+        "Classic Pick & Mix Bundles",
+        "Volume Discounts",
+        "Standard Customization",
+        "Live Chat Support",
+      ],
+    },
+    {
+      id: "scale_koala",
+      name: "Scale Koala",
+      description: "Perfect for growing stores scaling their sales.",
+      price: 10,
+      features: [
+        "Up to £5000 bundle revenue/mo",
+        "Everything in Kickstart",
+        "Premium Buy All (PDP) Bundles",
+        "Advanced Branding",
+        "Priority Support",
+      ],
+    },
+    {
+      id: "unlimited_koala",
+      name: "Unlimited Koala",
+      description: "Unleash the full power for high-volume stores.",
+      price: 15,
+      features: [
+        "Unlimited bundle revenue",
+        "Everything in Scale",
+        "Early access to new features",
+        "Dedicated account manager",
+        "Full design assistance",
+      ],
+    },
+  ];
+
+  const faqs = [
+    {
+      q: "Will I be charged during the 14-day trial?",
+      a: "Absolutely not. You can explore all features of your chosen plan risk-free. If you cancel before the trial ends, no charges will be applied."
+    },
+    {
+      q: "Can I switch plans as my store grows?",
+      a: "Yes! You can upgrade or downgrade at any time. Shopify will automatically handle the prorated amount, ensuring you only pay for what you use."
+    },
+    {
+      q: "What if I hit my revenue limit on the Kickstart or Scale plans?",
+      a: "We never want to block your sales. If you consistently exceed your limit, we'll suggest an upgrade to a plan that better fits your success."
+    }
+  ];
+
+  const cardStyle: React.CSSProperties = {
+    background: "#fff",
+    border: "1px solid #e5e7eb",
+    borderRadius: "12px",
+    padding: "32px",
+    display: "flex",
+    flexDirection: "column",
+    transition: "transform 0.2s, box-shadow 0.2s",
+  };
+
+  const buttonStyle: React.CSSProperties = {
+    width: "100%",
+    padding: "14px",
+    backgroundColor: "#111827",
+    color: "white",
+    border: "none",
+    borderRadius: "8px",
+    fontSize: "14px",
+    fontWeight: "600",
+    cursor: "pointer",
+    marginTop: "auto",
+  };
+
+  return (
+    <div style={{ padding: "48px 24px", background: "#F9FAFB", minHeight: "100vh", fontFamily: "'Jost', sans-serif" }}>
+      <div style={{ maxWidth: "1040px", margin: "0 auto" }}>
+        
+        {/* Header */}
+        <div style={{ textAlign: "center", marginBottom: "64px" }}>
+          <h1 style={{ fontSize: "42px", fontWeight: "700", color: "#111827", marginBottom: "16px" }}>
+            Simple, Transparent Pricing
+          </h1>
+          <p style={{ fontSize: "18px", color: "#6B7280", maxWidth: "600px", margin: "0 auto" }}>
+            Boost your Average Order Value with premium bundles. Every plan starts with a 14-day risk-free trial.
+          </p>
+        </div>
+
+        {/* Pricing Grid */}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "24px", marginBottom: "80px" }}>
+          {plans.map((plan) => {
+            const isCurrent = subscription?.planName === plan.id;
+            return (
+              <div 
+                key={plan.id} 
+                style={{
+                  ...cardStyle,
+                  borderColor: isCurrent ? "#10B981" : "#E5E7EB",
+                  boxShadow: isCurrent ? "0 10px 15px -3px rgba(16, 185, 129, 0.1)" : "0 4px 6px -1px rgba(0, 0, 0, 0.05)",
+                  borderWidth: isCurrent ? "2px" : "1px",
+                }}
+              >
+                {isCurrent && (
+                  <div style={{ alignSelf: "flex-start", padding: "4px 12px", background: "#D1FAE5", borderRadius: "9999px", color: "#065F46", fontSize: "12px", fontWeight: "700", marginBottom: "16px" }}>
+                    CURRENT PLAN
+                  </div>
+                )}
+                <h3 style={{ fontSize: "20px", fontWeight: "700", color: "#111827", marginBottom: "8px" }}>{plan.name}</h3>
+                <p style={{ fontSize: "14px", color: "#6B7280", marginBottom: "24px", minHeight: "40px" }}>{plan.description}</p>
+                
+                <div style={{ marginBottom: "32px" }}>
+                  <span style={{ fontSize: "36px", fontWeight: "800", color: "#111827" }}>£{plan.price}</span>
+                  <span style={{ fontSize: "14px", color: "#9CA3AF" }}> / month</span>
+                </div>
+
+                <div style={{ marginBottom: "32px", display: "flex", flexDirection: "column", gap: "12px" }}>
+                  {plan.features.map((f, i) => (
+                    <div key={i} style={{ display: "flex", gap: "10px", alignItems: "center", fontSize: "14px", color: "#4B5563" }}>
+                      <svg width="16" height="16" viewBox="0 0 20 20" fill="#10B981"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
+                      {f}
+                    </div>
+                  ))}
+                </div>
+
+                {isCurrent ? (
+                  <Form method="post">
+                    <input type="hidden" name="intent" value="cancel" />
+                    <button type="submit" style={{ ...buttonStyle, backgroundColor: "#EF4444" }}>
+                      Cancel Subscription
+                    </button>
+                  </Form>
+                ) : (
+                  <Form method="post">
+                    <input type="hidden" name="intent" value="subscribe" />
+                    <input type="hidden" name="planName" value={plan.id} />
+                    <button type="submit" style={buttonStyle}>
+                      Start 14-Day Free Trial
+                    </button>
+                  </Form>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Tail: FAQ */}
+        <div style={{ maxWidth: "800px", margin: "0 auto" }}>
+          <div>
+            <h2 style={{ fontSize: "24px", fontWeight: "700", color: "#111827", marginBottom: "24px", textAlign: "center" }}>Frequently Asked Questions</h2>
+            <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+              {faqs.map((faq, i) => (
+                <div key={i} style={{ borderBottom: "1px solid #E5E7EB", paddingBottom: "16px" }}>
+                  <button 
+                    onClick={() => setExpandedFaq(expandedFaq === i ? null : i)}
+                    style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", background: "none", border: "none", cursor: "pointer", textAlign: "left", padding: "8px 0" }}
+                  >
+                    <span style={{ fontSize: "16px", fontWeight: "600", color: "#111827" }}>{faq.q}</span>
+                    <span>{expandedFaq === i ? "−" : "+"}</span>
+                  </button>
+                  {expandedFaq === i && (
+                    <p style={{ marginTop: "12px", fontSize: "14px", color: "#6B7280", lineHeight: "1.6" }}>{faq.a}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <p style={{ textAlign: "center", marginTop: "80px", color: "#9CA3AF", fontSize: "12px" }}>
+          All charges are billed in GBP. Prices shown are monthly. Terms and conditions apply.
+        </p>
+
+      </div>
+    </div>
+  );
+}
+
+export const headers: HeadersFunction = (headersArgs) => {
+  return boundary.headers(headersArgs);
+};

@@ -1,0 +1,40 @@
+query RunInput {
+  cart {
+    lines {
+      id
+      quantity
+      cost {
+        amountPerQuantity {
+          amount
+        }
+        totalAmount {
+          amount
+        }
+      }
+      bundleId: attribute(key: "_bundle_id") {
+        value
+      }
+      bundleType: attribute(key: "_bundle_type") {
+        value
+      }
+      bundleTitle: attribute(key: "_bundle_title") {
+        value
+      }
+      bundleDiscountType: attribute(key: "_bundle_discount_type") {
+        value
+      }
+      bundleDiscountPercentage: attribute(key: "_bundle_discount_percentage") {
+        value
+      }
+      bundleDiscountAmount: attribute(key: "_bundle_discount_amount") {
+        value
+      }
+      bundleParentVariantId: attribute(key: "_bundle_parent_variant_id") {
+        value
+      }
+      bundleTiers: attribute(key: "_bundle_tiers") {
+        value
+      }
+    }
+  }
+}

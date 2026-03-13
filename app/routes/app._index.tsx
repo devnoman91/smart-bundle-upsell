@@ -1,342 +1,312 @@
-import { useEffect } from "react";
-import type {
-  ActionFunctionArgs,
-  HeadersFunction,
-  LoaderFunctionArgs,
-} from "react-router";
-import { useFetcher } from "react-router";
-import { useAppBridge } from "@shopify/app-bridge-react";
+import React from "react";
+import type { HeadersFunction, LoaderFunctionArgs } from "react-router";
+import { useLoaderData, Link } from "react-router";
 import { authenticate } from "../shopify.server";
 import { boundary } from "@shopify/shopify-app-react-router/server";
+import prisma from "../db.server";
+import { useToast } from "../hooks/useToast";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
-  await authenticate.admin(request);
-
-  return null;
-};
-
-export const action = async ({ request }: ActionFunctionArgs) => {
-  const { admin } = await authenticate.admin(request);
-  const color = ["Red", "Orange", "Yellow", "Green"][
-    Math.floor(Math.random() * 4)
-  ];
-  const response = await admin.graphql(
-    `#graphql
-      mutation populateProduct($product: ProductCreateInput!) {
-        productCreate(product: $product) {
-          product {
-            id
-            title
-            handle
-            status
-            variants(first: 10) {
-              edges {
-                node {
-                  id
-                  price
-                  barcode
-                  createdAt
-                }
-              }
-            }
-            demoInfo: metafield(namespace: "$app", key: "demo_info") {
-              jsonValue
-            }
-          }
-        }
-      }`,
-    {
-      variables: {
-        product: {
-          title: `${color} Snowboard`,
-          metafields: [
-            {
-              namespace: "$app",
-              key: "demo_info",
-              value: "Created by React Router Template",
-            },
-          ],
-        },
-      },
-    },
-  );
-  const responseJson = await response.json();
-
-  const product = responseJson.data!.productCreate!.product!;
-  const variantId = product.variants.edges[0]!.node!.id!;
-
-  const variantResponse = await admin.graphql(
-    `#graphql
-    mutation shopifyReactRouterTemplateUpdateVariant($productId: ID!, $variants: [ProductVariantsBulkInput!]!) {
-      productVariantsBulkUpdate(productId: $productId, variants: $variants) {
-        productVariants {
-          id
-          price
-          barcode
-          createdAt
-        }
+  const { session } = await authenticate.admin(request);
+  
+  let planInfo = null;
+  try {
+    if (session?.shop) {
+      const subscription = await prisma.subscription.findUnique({
+        where: { shop: session.shop },
+      });
+      if (subscription) {
+        planInfo = {
+          planName: subscription.planName,
+          status: subscription.status,
+        };
       }
-    }`,
-    {
-      variables: {
-        productId: product.id,
-        variants: [{ id: variantId, price: "100.00" }],
-      },
-    },
-  );
+    }
+  } catch (error) {
+    console.warn("Error reading subscription:", error);
+  }
 
-  const variantResponseJson = await variantResponse.json();
-
-  const metaobjectResponse = await admin.graphql(
-    `#graphql
-    mutation shopifyReactRouterTemplateUpsertMetaobject($handle: MetaobjectHandleInput!, $metaobject: MetaobjectUpsertInput!) {
-      metaobjectUpsert(handle: $handle, metaobject: $metaobject) {
-        metaobject {
-          id
-          handle
-          title: field(key: "title") {
-            jsonValue
-          }
-          description: field(key: "description") {
-            jsonValue
-          }
-        }
-        userErrors {
-          field
-          message
-        }
-      }
-    }`,
-    {
-      variables: {
-        handle: {
-          type: "$app:example",
-          handle: "demo-entry",
-        },
-        metaobject: {
-          fields: [
-            { key: "title", value: "Demo Entry" },
-            {
-              key: "description",
-              value:
-                "This metaobject was created by the Shopify app template to demonstrate the metaobject API.",
-            },
-          ],
-        },
-      },
-    },
-  );
-
-  const metaobjectResponseJson = await metaobjectResponse.json();
-
-  return {
-    product: responseJson!.data!.productCreate!.product,
-    variant:
-      variantResponseJson!.data!.productVariantsBulkUpdate!.productVariants,
-    metaobject:
-      metaobjectResponseJson!.data!.metaobjectUpsert!.metaobject,
-  };
+  return { planInfo };
 };
 
 export default function Index() {
-  const fetcher = useFetcher<typeof action>();
+  const { planInfo } = useLoaderData<typeof loader>();
+  const { showSuccess, showError } = useToast();
+  const [showNewFeature, setShowNewFeature] = React.useState(true);
+  const [showYourPlan, setShowYourPlan] = React.useState(true);
+  const [subscriptionLoaded, setSubscriptionLoaded] = React.useState(false);
 
-  const shopify = useAppBridge();
-  const isLoading =
-    ["loading", "submitting"].includes(fetcher.state) &&
-    fetcher.formMethod === "POST";
-
-  useEffect(() => {
-    if (fetcher.data?.product?.id) {
-      shopify.toast.show("Product created");
+  React.useEffect(() => {
+    if (!subscriptionLoaded) {
+      setSubscriptionLoaded(true);
+      if (planInfo === null) {
+        showError("Could not load your subscription information. Please refresh the page.");
+      }
     }
-  }, [fetcher.data?.product?.id, shopify]);
+  }, [planInfo, subscriptionLoaded, showError]);
 
-  const generateProduct = () => fetcher.submit({}, { method: "POST" });
+  const cardStyle: React.CSSProperties = {
+    background: "#fff",
+    border: "1px solid #e5e7eb",
+    borderRadius: "8px",
+    padding: "24px",
+    marginBottom: "24px",
+  };
+
+  const buttonStyle: React.CSSProperties = {
+    padding: "0px 12px",
+    backgroundColor: "#434342",
+    color: "white",
+    border: "none",
+    borderRadius: "6px",
+    fontSize: "12px",
+    fontWeight: "400",
+    textDecoration: "none",
+    cursor: "pointer",
+    transition: "background-color 0.2s",
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "6px",
+    minHeight:"31px",
+  };
+
+ 
+  const closeButtonStyle: React.CSSProperties = {
+    background: "#9ca3af",
+    border: "none",
+    fontSize: "10px",
+    lineHeight:"1",
+    cursor: "pointer",
+    color: "white",
+    padding: "0",
+    width: "19px",
+    height: "19px",
+    borderRadius: "50%",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    transition: "background-color 0.2s",
+  };
 
   return (
-    <s-page heading="Shopify app template">
-      <s-button slot="primary-action" onClick={generateProduct}>
-        Generate a product
-      </s-button>
+    <div  style={{ backgroundColor: "#f5f5f5", minHeight: "100vh" }}>
+      <div style={{ padding: "40px 30px", minHeight: "100vh" , maxWidth: "914px", margin: "0 auto"}}>
+      {/* Header */}
+      <div style={{ marginBottom: "15px" }}>
+        <h1 style={{ margin: "0", fontSize: "24px", fontWeight: "600", color: "#434342" }}>
+     Bundle Sales
+        </h1>
+      </div>
 
-      <s-section heading="Congrats on creating a new Shopify app 🎉">
-        <s-paragraph>
-          This embedded app template uses{" "}
-          <s-link
-            href="https://shopify.dev/docs/apps/tools/app-bridge"
-            target="_blank"
-          >
-            App Bridge
-          </s-link>{" "}
-          interface examples like an{" "}
-          <s-link href="/app/additional">additional page in the app nav</s-link>
-          , as well as an{" "}
-          <s-link
-            href="https://shopify.dev/docs/api/admin-graphql"
-            target="_blank"
-          >
-            Admin GraphQL
-          </s-link>{" "}
-          mutation demo, to provide a starting point for app development.
-        </s-paragraph>
-      </s-section>
-      <s-section heading="Get started with products">
-        <s-paragraph>
-          Generate a product with GraphQL and get the JSON output for that
-          product. Learn more about the{" "}
-          <s-link
-            href="https://shopify.dev/docs/api/admin-graphql/latest/mutations/productCreate"
-            target="_blank"
-          >
-            productCreate
-          </s-link>{" "}
-          mutation in our API references. Includes a product{" "}
-          <s-link
-            href="https://shopify.dev/docs/apps/build/custom-data/metafields"
-            target="_blank"
-          >
-            metafield
-          </s-link>{" "}
-          and{" "}
-          <s-link
-            href="https://shopify.dev/docs/apps/build/custom-data/metaobjects"
-            target="_blank"
-          >
-            metaobject
-          </s-link>
-          .
-        </s-paragraph>
-        <s-stack direction="inline" gap="base">
-          <s-button
-            onClick={generateProduct}
-            {...(isLoading ? { loading: true } : {})}
-          >
-            Generate a product
-          </s-button>
-          {fetcher.data?.product && (
-            <s-button
-              onClick={() => {
-                shopify.intents.invoke?.("edit:shopify/Product", {
-                  value: fetcher.data?.product?.id,
-                });
-              }}
-              target="_blank"
-              variant="tertiary"
-            >
-              Edit product
-            </s-button>
-          )}
-        </s-stack>
-        {fetcher.data?.product && (
-          <s-section heading="productCreate mutation">
-            <s-stack direction="block" gap="base">
-              <s-box
-                padding="base"
-                borderWidth="base"
-                borderRadius="base"
-                background="subdued"
+      {/* Two Column Layout */}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "24px", marginBottom: "24px" }}>
+        {/* New Feature Card */}
+        {showNewFeature && (
+          <div style={cardStyle}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "16px" }}>
+              <h3 style={{ margin: 0, fontSize: "18px", fontWeight: "400", color: "#434342" }}>
+                New Feature: Quantity Discounts!
+              </h3>
+              <button
+                onClick={() => setShowNewFeature(false)}
+                style={closeButtonStyle}
+                aria-label="Dismiss"
+                onMouseEnter={(e) => {
+                  (e.currentTarget as HTMLElement).style.backgroundColor = "#888b8f";
+                }}
+                onMouseLeave={(e) => {
+                  (e.currentTarget as HTMLElement).style.backgroundColor = "#9ca3af";
+                }}
               >
-                <pre style={{ margin: 0 }}>
-                  <code>{JSON.stringify(fetcher.data.product, null, 2)}</code>
-                </pre>
-              </s-box>
-
-              <s-heading>productVariantsBulkUpdate mutation</s-heading>
-              <s-box
-                padding="base"
-                borderWidth="base"
-                borderRadius="base"
-                background="subdued"
-              >
-                <pre style={{ margin: 0 }}>
-                  <code>{JSON.stringify(fetcher.data.variant, null, 2)}</code>
-                </pre>
-              </s-box>
-
-              <s-heading>metaobjectUpsert mutation</s-heading>
-              <s-box
-                padding="base"
-                borderWidth="base"
-                borderRadius="base"
-                background="subdued"
-              >
-                <pre style={{ margin: 0 }}>
-                  <code>
-                    {JSON.stringify(fetcher.data.metaobject, null, 2)}
-                  </code>
-                </pre>
-              </s-box>
-            </s-stack>
-          </s-section>
+                ✕
+              </button>
+            </div>
+            <p style={{ color: "#4343429C", fontSize: "14px", fontWeight: "300", marginBottom: "12px", margin: "0 0 12px 0" }}>
+              We have just released quantity-based discounts, allowing you to offer tiered pricing that encourages customers to buy more units of your best-selling products.
+            </p>
+            <p style={{ color: "#4343429C", fontSize: "14px", fontWeight: "300", marginBottom: "12px", margin: "0 0 12px 0" }}>
+              Our goal is to help you boost your conversion rates. If you have any suggestions for new features, please reach out via the support channel in your Shopify account.
+            </p>
+            <p style={{ color: "#4343429C", fontSize: "14px", margin: "0" }}>
+              Stay tuned for more updates as we continue to build the most premium bundle experience for your store.
+            </p>
+          </div>
         )}
-      </s-section>
 
-      <s-section slot="aside" heading="App template specs">
-        <s-paragraph>
-          <s-text>Framework: </s-text>
-          <s-link href="https://reactrouter.com/" target="_blank">
-            React Router
-          </s-link>
-        </s-paragraph>
-        <s-paragraph>
-          <s-text>Interface: </s-text>
-          <s-link
-            href="https://shopify.dev/docs/api/app-home/using-polaris-components"
-            target="_blank"
-          >
-            Polaris web components
-          </s-link>
-        </s-paragraph>
-        <s-paragraph>
-          <s-text>API: </s-text>
-          <s-link
-            href="https://shopify.dev/docs/api/admin-graphql"
-            target="_blank"
-          >
-            GraphQL
-          </s-link>
-        </s-paragraph>
-        <s-paragraph>
-          <s-text>Custom data: </s-text>
-          <s-link
-            href="https://shopify.dev/docs/apps/build/custom-data"
-            target="_blank"
-          >
-            Metafields &amp; metaobjects
-          </s-link>
-        </s-paragraph>
-        <s-paragraph>
-          <s-text>Database: </s-text>
-          <s-link href="https://www.prisma.io/" target="_blank">
-            Prisma
-          </s-link>
-        </s-paragraph>
-      </s-section>
+        {/* Your Plan Card */}
+        {showYourPlan && (
+          <div style={cardStyle}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "16px" }}>
+              <h3 style={{ margin: 0, fontSize: "18px", fontWeight: "500", color: "#434342" }}>
+                Your Plan
+              </h3>
+              <button
+                onClick={() => setShowYourPlan(false)}
+                style={closeButtonStyle}
+                aria-label="Dismiss"
+                onMouseEnter={(e) => {
+                  (e.currentTarget as HTMLElement).style.backgroundColor = "#888b8f";
+                }}
+                onMouseLeave={(e) => {
+                  (e.currentTarget as HTMLElement).style.backgroundColor = "#9ca3af";
+                }}
+              >
+                ✕
+              </button>
+            </div>
+            <div style={{ marginBottom: "24px", display: "flex", justifyContent: "space-between", alignItems: "center", backgroundColor: "#97A9BE0F", borderRadius: "8px", padding: "16px" }}>
+              <p style={{
+                fontFamily: "'Jost'",
+                fontWeight: "400",
+                fontSize: "14px",
+                lineHeight: "100%",
+                letterSpacing: "0%",
+                color: "#6b7280",
+                margin: "0"
+              }}>Current Plan</p>
+              <div style={{
+                width: "46px",
+                height: "20px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                backgroundColor: "#434342",
+                color: "white",
+                borderRadius: "4px",
+                fontFamily: "'Jost'",
+                fontWeight: "500",
+                fontSize: "12px",
+                lineHeight: "100%",
+                letterSpacing: "0%",
+              }}>
+                {planInfo?.planName && planInfo.planName !== "free"
+                  ? planInfo.planName.replace(/_/g, " ")
+                  : "Free"}
+              </div>
+            </div>
+            <p style={{
+              fontFamily: "'Jost'",
+              fontWeight: "500",
+              fontSize: "12px",
+              lineHeight: "96%",
+              letterSpacing: "0%",
+              textAlign: "center",
+              color: "#434342",
+              opacity: "0.91",
+              margin: "0 auto 24px auto",
+              maxWidth: "293px",
+            }}>
+              {planInfo?.planName && planInfo.planName !== "free"
+                ? "Manage your subscription and see billing details"
+                : "Unlock all features and boost conversions with our executive plan"}
+            </p>
+            <div style={{ display: "flex", justifyContent: "center", marginBottom: "16px" }}>
+              <Link
+                to="/app/billing"
+                style={{
+                  fontFamily: "'Jost'",
+                  fontWeight: "400",
+                  fontSize: "12px",
+                  lineHeight: "100%",
+                  letterSpacing: "0%",
+                  width: "104px",
+                  height: "31px",
+                  borderRadius: "7px",
+                  padding: "7px 10px",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: "#434342",
+                  color: "white",
+                  border: "none",
+                  textDecoration: "none",
+                  cursor: "pointer",
+                  transition: "background-color 0.2s",
+                } as React.CSSProperties}
+                onMouseEnter={(e) => {
+                  (e.currentTarget as HTMLElement).style.backgroundColor = "#2a2a2a";
+                }}
+                onMouseLeave={(e) => {
+                  (e.currentTarget as HTMLElement).style.backgroundColor = "#434342";
+                }}
+              >
+                {planInfo?.planName && planInfo.planName !== "free" ? "Manage Plan" : "Start Free Trial"}
+              </Link>
+            </div>
+            <a
+              href="#"
+              style={{
+                fontFamily: "'Jost'",
+                fontWeight: "300",
+                fontStyle: "italic",
+                fontSize: "12px",
+                lineHeight: "96%",
+                letterSpacing: "0%",
+                textAlign: "center",
+                textDecoration: "underline",
+                color: "#434342",
+                opacity: "0.54",
+                display: "block",
+                cursor: "pointer",
+              } as React.CSSProperties}
+            >
+              Copy upgrade URL
+            </a>
+          </div>
+        )}
+      </div>
 
-      <s-section slot="aside" heading="Next steps">
-        <s-unordered-list>
-          <s-list-item>
-            Build an{" "}
-            <s-link
-              href="https://shopify.dev/docs/apps/getting-started/build-app-example"
-              target="_blank"
-            >
-              example app
-            </s-link>
-          </s-list-item>
-          <s-list-item>
-            Explore Shopify&apos;s API with{" "}
-            <s-link
-              href="https://shopify.dev/docs/apps/tools/graphiql-admin-api"
-              target="_blank"
-            >
-              GraphiQL
-            </s-link>
-          </s-list-item>
-        </s-unordered-list>
-      </s-section>
-    </s-page>
+      {/* Your bundles will show here */}
+      <div style={{ ...cardStyle, display: "flex", flexDirection: "column" }}>
+        {/* Header with title and button */}
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "48px", paddingBottom: "24px", borderBottom: "1px solid #e5e7eb" }}>
+          <div>
+            <h3 style={{ margin: "0 0 8px 0", fontFamily: "'Jost'", fontWeight: "500", fontSize: "18px", lineHeight: "100%", letterSpacing: "0%", color: "#434342" }}>
+              Bundles
+            </h3>
+            <p style={{ fontFamily: "'Jost'", fontWeight: "300", fontSize: "14px", lineHeight: "100%", letterSpacing: "0%", color: "#434342ED", margin: "0" }}>
+              Create & edit bundles to boost your sales and increase average order value.
+            </p>
+          </div>
+          <Link
+            to="/app/bundles/new"
+            style={{ ...buttonStyle } as React.CSSProperties}
+            onMouseEnter={(e) => {
+              (e.currentTarget as HTMLElement).style.backgroundColor = "#2a2a2a";
+            }}
+            onMouseLeave={(e) => {
+              (e.currentTarget as HTMLElement).style.backgroundColor = "#434342";
+            }}
+          >
+            + Create Bundle
+          </Link>
+        </div>
+
+        {/* Centered empty state with image */}
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "400px", gap: "24px" }}>
+          <img
+            src="/images/empty-bundles.png"
+            alt="Empty bundles illustration"
+            style={{
+              maxWidth: "100%",
+              height: "auto",
+              maxHeight: "280px",
+              objectFit: "contain",
+            }}
+          />
+          <div style={{ textAlign: "center" }}>
+            <p style={{ fontFamily: "'Jost'", fontWeight: "300", fontSize: "14px", lineHeight: "100%", letterSpacing: "0%", color: "#434342", margin: "0 0 8px 0" }}>
+              You don&apos;t have any bundles yet.
+            </p>
+            <p style={{ fontFamily: "'Jost'", fontWeight: "300", fontSize: "14px", lineHeight: "100%", letterSpacing: "0%", color: "#434342", margin: "0" }}>
+              Click the <strong style={{ fontWeight: "700" }}>Create bundle</strong> button above to create your first one.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
   );
 }
 

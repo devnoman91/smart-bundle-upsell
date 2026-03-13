@@ -1,0 +1,86 @@
+{% comment %}
+  App Embed block for handling global cart events and drawer updates
+{% endcomment %}
+
+<script>
+  window.addEventListener('load', () => {
+    console.log('[Bundle App] App Embed loaded');
+    
+    // Global listener for cart additions to trigger drawer if possible
+    document.addEventListener('bundle:added_to_cart', (event) => {
+      console.log('[Bundle App] bundle:added_to_cart received. Starting bulletproof refetch...');
+      
+      const sectionsToRefetch = ['cart-drawer', 'cart-icon-bubble'];
+      
+      // Fetch fresh server-rendered HTML for the sections
+      Promise.all(sectionsToRefetch.map(sectionId => 
+        fetch(`/?section_id=${sectionId}`)
+          .then(res => res.text())
+          .then(html => ({ id: sectionId, html }))
+      )).then(results => {
+        results.forEach(result => {
+          if (!result.html) return;
+          
+          if (result.id === 'cart-icon-bubble') {
+            const bubbleContainer = document.getElementById('cart-icon-bubble');
+            if (bubbleContainer) {
+              const parser = new DOMParser();
+              const doc = parser.parseFromString(result.html, 'text/html');
+              const inner = doc.querySelector('.shopify-section') || doc.body;
+              bubbleContainer.innerHTML = inner.innerHTML;
+              console.log('[Bundle App] Bubble updated');
+            }
+          }
+          
+          if (result.id === 'cart-drawer') {
+            const cartDrawer = document.querySelector('cart-drawer');
+            if (cartDrawer) {
+              const parser = new DOMParser();
+              const doc = parser.parseFromString(result.html, 'text/html');
+              const newInner = doc.querySelector('#CartDrawer');
+              const currentInner = document.querySelector('#CartDrawer');
+              
+              if (newInner && currentInner) {
+                // Manually inject the inner content
+                currentInner.innerHTML = newInner.innerHTML;
+                cartDrawer.classList.remove('is-empty');
+                console.log('[Bundle App] Drawer injected');
+                
+                // Force open logic
+                setTimeout(() => {
+                  // 1. Try native component method
+                  if (typeof cartDrawer.open === 'function') {
+                    cartDrawer.open();
+                  } 
+                  
+                  // 2. Ensure visibility and sync attributes/classes
+                  cartDrawer.classList.add('active');
+                  cartDrawer.style.visibility = 'visible';
+                  document.body.classList.add('overflow-hidden');
+                  
+                  // 3. Accessibility sync
+                  const innerDialog = cartDrawer.querySelector('.drawer__inner');
+                  if (innerDialog) innerDialog.setAttribute('aria-hidden', 'false');
+                  
+                  console.log('[Bundle App] Drawer forced open');
+                }, 50);
+              }
+            }
+          }
+        });
+      }).catch(err => console.error('[Bundle App] Error refetching sections:', err));
+
+      // Trigger standard refresh for any other theme listeners
+      document.dispatchEvent(new CustomEvent('cart:updated', { detail: { cart: event.detail.cart } }));
+      document.dispatchEvent(new CustomEvent('cart:refresh'));
+    });
+  });
+</script>
+
+{% schema %}
+  {
+    "name": "App Embed",
+    "target": "body",
+    "settings": []
+  }
+{% endschema %}

@@ -3,9 +3,18 @@ import {
   ApiVersion,
   AppDistribution,
   shopifyApp,
+  BillingInterval,
+  BillingReplacementBehavior,
 } from "@shopify/shopify-app-react-router/server";
 import { PrismaSessionStorage } from "@shopify/shopify-app-session-storage-prisma";
 import prisma from "./db.server";
+
+// Plan name constants
+export const PLAN_KICKSTART = "kickstart_koala";
+export const PLAN_SCALE = "scale_koala";
+export const PLAN_UNLIMITED = "unlimited_koala";
+
+export type PlanName = typeof PLAN_KICKSTART | typeof PLAN_SCALE | typeof PLAN_UNLIMITED;
 
 const shopify = shopifyApp({
   apiKey: process.env.SHOPIFY_API_KEY,
@@ -19,12 +28,33 @@ const shopify = shopifyApp({
   future: {
     expiringOfflineAccessTokens: true,
   },
+  billing: {
+    "kickstart_koala": {
+      amount: 5.0,
+      currencyCode: "GBP",
+      interval: BillingInterval.Every30Days,
+      trialDays: 14,
+    },
+    "scale_koala": {
+      amount: 10.0,
+      currencyCode: "GBP",
+      interval: BillingInterval.Every30Days,
+      trialDays: 14,
+    },
+    "unlimited_koala": {
+      amount: 15.0,
+      currencyCode: "GBP",
+      interval: BillingInterval.Every30Days,
+      trialDays: 14,
+    },
+  },
   ...(process.env.SHOP_CUSTOM_DOMAIN
     ? { customShopDomains: [process.env.SHOP_CUSTOM_DOMAIN] }
     : {}),
 });
 
 export default shopify;
+export { BillingInterval, BillingReplacementBehavior };
 export const apiVersion = ApiVersion.October25;
 export const addDocumentResponseHeaders = shopify.addDocumentResponseHeaders;
 export const authenticate = shopify.authenticate;
@@ -32,3 +62,4 @@ export const unauthenticated = shopify.unauthenticated;
 export const login = shopify.login;
 export const registerWebhooks = shopify.registerWebhooks;
 export const sessionStorage = shopify.sessionStorage;
+export const billing = shopify.billing;

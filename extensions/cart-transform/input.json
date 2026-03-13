@@ -1,0 +1,40 @@
+{
+  "cart": {
+    "lines": [
+      {
+        "id": "gid://Shopify/CartLine/1",
+        "quantity": 1,
+        "cost": {
+          "amountPerQuantity": {
+            "amount": "885.95"
+          },
+          "totalAmount": {
+            "amount": "885.95"
+          }
+        },
+        "bundleId": { "value": "bundle-0" },
+        "bundleTitle": { "value": "summer" },
+        "bundleDiscountType": { "value": "percentage" },
+        "bundleDiscountPercentage": { "value": "30" },
+        "bundleDiscountAmount": { "value": "" }
+      },
+      {
+        "id": "gid://Shopify/CartLine/2",
+        "quantity": 1,
+        "cost": {
+          "amountPerQuantity": {
+            "amount": "785.95"
+          },
+          "totalAmount": {
+            "amount": "785.95"
+          }
+        },
+        "bundleId": { "value": "bundle-0" },
+        "bundleTitle": { "value": "summer" },
+        "bundleDiscountType": { "value": "percentage" },
+        "bundleDiscountPercentage": { "value": "30" },
+        "bundleDiscountAmount": { "value": "" }
+      }
+    ]
+  }
+}
