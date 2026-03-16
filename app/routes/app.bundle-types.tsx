@@ -38,22 +38,22 @@ export default function BundleTypes() {
 
   const selectButtonStyle: React.CSSProperties = {
     width: "100%",
-    padding: "14px 16px",
-    backgroundColor: "#111827",
+    padding: "4px 16px",
+    backgroundColor: "#434342",
     color: "white",
     border: "none",
-    borderRadius: "10px",
-    fontSize: "14px",
-    fontWeight: "700",
+    borderRadius: "5px",
+    fontSize: "16px",
+    fontWeight: "600",
     cursor: "pointer",
     transition: "all 0.2s",
     marginTop: "auto",
   };
 
   const cardStyle: React.CSSProperties = {
-    border: "1px solid #e5e7eb",
+    border: "1px solid #000",
     borderRadius: "20px",
-    padding: "32px",
+    padding: "12px 20px",
     background: "#fff",
     display: "flex",
     flexDirection: "column",
@@ -68,23 +68,83 @@ export default function BundleTypes() {
     switch (bundleId) {
       case "bundle-add-to-cart":
         return (
-          <div style={{ marginBottom: "24px", background: "#f9fafb", borderRadius: "12px", padding: "16px", border: "1px solid #f3f4f6" }}>
+          <div style={{ marginBottom: "24px", background: "#f9fafb", borderRadius: "12px", padding: "16px", border: "1px dashed #7EBCE8" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "12px" }}>
               <div style={{ width: "10px", height: "10px", borderRadius: "2px", background: "#111827" }} />
               <div style={{ width: "10px", height: "10px", borderRadius: "2px", background: "#d1d5db" }} />
               <div style={{ width: "10px", height: "10px", borderRadius: "2px", background: "#d1d5db" }} />
             </div>
             <div style={{ display: "flex", gap: "8px", marginBottom: "12px" }}>
-              <div style={{ flex: 1, height: "40px", background: "#e5e7eb", borderRadius: "6px" }} />
-              <div style={{ flex: 1, height: "40px", background: "#e5e7eb", borderRadius: "6px" }} />
+              <div style={{ flex: 1, height: "111px", background: "#e5e7eb", borderRadius: "6px" }} />
+              <div style={{ flex: 1, height: "111px", background: "#e5e7eb", borderRadius: "6px" }} />
             </div>
-            <div style={{ height: "32px", background: "#111827", borderRadius: "6px", width: "100%" }} />
+          <div style={{}} >
+              <p
+                style={{
+                  margin: "0 0 5px 0",
+                  fontSize: "12px",
+                  color: "#434342",
+                  textAlign: "center",
+                  fontWeight: "300",
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center"
+                }}
+              >
+                <span style={{ fontWeight: "600",marginRight: "6px" }}>Total:</span>
+                $196.00
+              </p>
+            </div>
+    
+
+            <div
+                  style={{
+                    height: "30px",
+                    background: "#005089",
+                    borderRadius: "3px",
+                    width: "100%",
+                    display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center"
+                  }}
+                >
+                  <p
+                    style={{
+                      margin: "0",
+                      fontSize: "12px",
+                      color: "#fff",
+                      textAlign: "center",
+                      fontWeight: "600",
+                      
+                    }}
+                  >
+                    Add Both to Cart
+                  </p>
+                </div>
+
+                <div style={{}} >
+                    <p
+                      style={{
+                        margin: "5px 0 0 0",
+                        fontSize: "12px",
+                        color: "#434342",
+                        textAlign: "center",
+                        fontWeight: "300",
+                        display: "flex",
+                        justifyContent: "center",
+                        alignItems: "center"
+                      }}
+                    >
+                      Buy Now
+                    </p>
+                  </div>
+            
           </div>
         );
 
       case "bundle_pdp":
         return (
-          <div style={{ marginBottom: "24px", background: "#fff", borderRadius: "12px", padding: "16px", border: "1px solid #e5e7eb", boxShadow: "0 10px 15px -3px rgba(0,0,0,0.1)", position: "relative", overflow: "hidden" }}>
+          <div style={{ marginBottom: "24px", background: "#fff", borderRadius: "12px", padding: "16px", border: "1px dashed #7EBCE8", boxShadow: "0 10px 15px -3px rgba(0,0,0,0.1)", position: "relative", overflow: "hidden" }}>
             <div style={{ position: "absolute", top: 0, left: 0, width: "4px", height: "100%", background: "#111827" }} />
             <div style={{ height: "8px", width: "60%", background: "#111827", borderRadius: "4px", marginBottom: "12px" }} />
             <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginBottom: "12px" }}>
@@ -103,19 +163,31 @@ export default function BundleTypes() {
 
       case "volume_discount":
         return (
-          <div style={{ marginBottom: "24px", background: "#f9fafb", borderRadius: "12px", padding: "16px", border: "1px solid #f3f4f6" }}>
+          <div style={{ marginBottom: "24px", background: "#f9fafb", borderRadius: "12px", padding: "16px", border: "1px dashed #7EBCE8" }}>
             <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", padding: "8px", background: "#fff", border: "1px solid #e5e7eb", borderRadius: "6px" }}>
-                <div style={{ height: "6px", width: "30%", background: "#111827", opacity: 0.5, borderRadius: "4px" }} />
-                <div style={{ height: "6px", width: "20%", background: "#111827", borderRadius: "4px" }} />
+              <div style={{ alignItems:"center", display: "flex", justifyContent: "space-between", padding: "8px 8px 8px 11px", background: "#fff", border: "1px solid #e5e7eb", borderRadius: "6px" }}>
+                <div style={{ fontSize: "12px", color: "#434342", fontWeight: "300" }}>
+                  buy 2 and get a discount!
+                </div>
+                <div style={{ alignItems:"center", display: "flex", justifyContent: "center", height: "20px", width: "70px", background: "#005089", borderRadius: "2px", fontSize: "11px", color: "#fff", fontWeight: "500", textAlign:"center" }}>
+                   Save Now
+                </div>
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", padding: "8px", background: "#fff", border: "2px solid #111827", borderRadius: "6px" }}>
-                <div style={{ height: "6px", width: "30%", background: "#111827", opacity: 0.5, borderRadius: "4px" }} />
-                <div style={{ height: "6px", width: "20%", background: "#111827", borderRadius: "4px" }} />
+              <div style={{ alignItems:"center", display: "flex", justifyContent: "space-between", padding: "8px 8px 8px 11px", background: "#fff", border: "1px solid #e5e7eb", borderRadius: "6px" }}>
+                <div style={{ fontSize: "12px", color: "#434342", fontWeight: "300" }}>
+                  buy 2 and get a discount!
+                </div>
+                <div style={{ alignItems:"center", display: "flex", justifyContent: "center", height: "20px", width: "70px", background: "#005089", borderRadius: "2px", fontSize: "11px", color: "#fff", fontWeight: "500", textAlign:"center" }}>
+                   Save Now
+                </div>
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", padding: "8px", background: "#fff", border: "1px solid #e5e7eb", borderRadius: "6px" }}>
-                <div style={{ height: "6px", width: "30%", background: "#111827", opacity: 0.5, borderRadius: "4px" }} />
-                <div style={{ height: "6px", width: "20%", background: "#111827", borderRadius: "4px" }} />
+              <div style={{ alignItems:"center", display: "flex", justifyContent: "space-between", padding: "8px 8px 8px 11px", background: "#fff", border: "1px solid #e5e7eb", borderRadius: "6px" }}>
+                <div style={{ fontSize: "12px", color: "#434342", fontWeight: "300" }}>
+                  buy 2 and get a discount!
+                </div>
+                <div style={{ alignItems:"center", display: "flex", justifyContent: "center", height: "20px", width: "70px", background: "#005089", borderRadius: "2px", fontSize: "11px", color: "#fff", fontWeight: "500", textAlign:"center" }}>
+                   Save Now
+                </div>
               </div>
             </div>
           </div>
@@ -129,15 +201,15 @@ export default function BundleTypes() {
   return (
     <div style={{ padding: "32px", background: "#f9fafb", minHeight: "100vh" }}>
       {/* Header */}
-      <div style={{ marginBottom: "32px", display: "flex", alignItems: "center", gap: "16px" }}>
+      <div style={{ marginBottom: "20px", display: "flex", alignItems: "center", gap: "14px" }}>
         <button
           onClick={() => window.history.back()}
           style={{
             background: "none",
             border: "2px solid #111827",
-            width: "36px",
-            height: "36px",
-            borderRadius: "50%",
+            width: "30px",
+            height: "25px",
+            borderRadius: "5px",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -146,9 +218,12 @@ export default function BundleTypes() {
             color: "#111827",
           }}
         >
-          Back
+         <svg style={{width:"14px", height:"14px", color:"#000" }} aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12l4-4m-4 4 4 4"/>
+          </svg>
+
         </button>
-        <h1 style={{ margin: "0", fontSize: "28px", fontWeight: "700", color: "#111827" }}>
+        <h1 style={{ margin: "0", fontSize: "24px", fontWeight: "600", color: "#434342" }}>
           Select the bundle type which suits you best
         </h1>
       </div>
@@ -158,21 +233,21 @@ export default function BundleTypes() {
         {bundleTypes.map((bundle) => (
           <div key={bundle.id} style={cardStyle}>
             {/* Header with tag */}
-            <div style={{ marginBottom: "16px" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "8px" }}>
-                <h3 style={{ margin: "0", fontSize: "16px", fontWeight: "700", color: "#111827" }}>
+            <div style={{ marginBottom: "10px" }}>
+              <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap:"10px" }}>
+                <h3 style={{ margin: "0", fontSize: "20px", fontWeight: "600", color: "#434342" }}>
                   {bundle.name}
                 </h3>
                 {bundle.tag && (
                   <div
                     style={{
                       display: "inline-block",
-                      padding: "4px 8px",
+                      padding: "4px 10px",
                       backgroundColor: bundle.tagColor,
                       color: bundle.tagTextColor,
-                      borderRadius: "4px",
-                      fontSize: "11px",
-                      fontWeight: "600",
+                      borderRadius: "34px",
+                      fontSize: "12px",
+                      fontWeight: "300",
                     }}
                   >
                     {bundle.tag}
@@ -182,15 +257,15 @@ export default function BundleTypes() {
             </div>
 
             {/* Content */}
-            <div style={{ flex: 1, marginBottom: "16px" }}>
+            <div style={{ flex: 1,  }}>
               {/* Description */}
               {bundle.description && (
-                <p style={{ margin: "0 0 8px 0", fontSize: "15px", fontWeight: "600", color: "#111827" }}>
+                <p style={{ margin: "0 0 8px 0", fontSize: "20px",  fontWeight: "600", color: "#434342", textAlign: "center" }}>
                   {bundle.description}
                 </p>
               )}
               {bundle.subtitle && (
-                <p style={{ margin: "0 0 16px 0", fontSize: "13px", color: "#6b7280" }}>
+                <p style={{ margin: "0 0 8px 0", fontSize: "12px", color: "#434342", textAlign:"center",fontWeight:"300" }}>
                   {bundle.subtitle}
                 </p>
               )}
@@ -201,13 +276,14 @@ export default function BundleTypes() {
 
             {/* Select Button */}
             <button
+            
               onClick={() => window.location.href = `/app/bundles/new?type=${bundle.id}`}
               style={selectButtonStyle}
               onMouseEnter={(e) => {
-                (e.currentTarget as HTMLElement).style.backgroundColor = "#2a2a2a";
+                (e.currentTarget as HTMLElement).style.backgroundColor = "#434342";
               }}
               onMouseLeave={(e) => {
-                (e.currentTarget as HTMLElement).style.backgroundColor = "#3f3f3f";
+                (e.currentTarget as HTMLElement).style.backgroundColor = "#434342";
               }}
             >
               Select
