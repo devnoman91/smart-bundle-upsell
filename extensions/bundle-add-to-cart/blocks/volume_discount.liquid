@@ -293,14 +293,17 @@
         console.log('[Volume Discount] Shop:', shop);
 
         // Fetch branding settings
-        const brandingUrl = `/apps/branding?shop=${encodeURIComponent(shop)}&type=volume`;
+        const brandingUrl = `/api/branding.json?shop=${encodeURIComponent(shop)}&type=volume`;
         let branding = null;
         try {
           const brandingResponse = await fetch(brandingUrl);
           if (brandingResponse.ok) {
-            branding = await brandingResponse.json();
+            const brandingData = await brandingResponse.json();
+            branding = brandingData.branding;
             console.log('[Volume Discount] Branding loaded:', branding);
-            applyBrandingStyles(branding);
+            if (branding) {
+              applyBrandingStyles(branding);
+            }
           }
         } catch (e) {
           console.warn('[Volume Discount] Could not load branding:', e);
