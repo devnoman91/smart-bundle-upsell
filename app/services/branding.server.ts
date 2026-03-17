@@ -60,6 +60,8 @@ export class BrandingService {
           }
         `, { id: existing.id, fields: fieldInputs }, this.admin);
 
+        console.log(`UpdateBranding response for ${type}:`, JSON.stringify(result, null, 2));
+
         if (result.metaobjectUpdate?.userErrors?.length > 0) {
           console.error("Branding update errors:", result.metaobjectUpdate.userErrors);
           throw new Error(`Failed to update branding: ${result.metaobjectUpdate.userErrors.map((e: any) => e.message).join(", ")}`);
@@ -80,9 +82,21 @@ export class BrandingService {
           fields: fieldInputs
         }, this.admin);
 
+        console.log(`CreateBranding response for ${type}:`, JSON.stringify(result, null, 2));
+
+        if (!result.metaobjectCreate) {
+          console.error("No metaobjectCreate in response:", result);
+          throw new Error("GraphQL mutation did not return expected response");
+        }
+
         if (result.metaobjectCreate?.userErrors?.length > 0) {
           console.error("Branding create errors:", result.metaobjectCreate.userErrors);
           throw new Error(`Failed to create branding: ${result.metaobjectCreate.userErrors.map((e: any) => e.message).join(", ")}`);
+        }
+
+        if (!result.metaobjectCreate.metaobject?.id) {
+          console.error("Metaobject created but no ID returned:", result.metaobjectCreate);
+          throw new Error("Metaobject was created but no ID was returned");
         }
 
         return result;
