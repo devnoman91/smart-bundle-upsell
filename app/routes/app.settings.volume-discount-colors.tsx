@@ -46,7 +46,6 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   const fields = {
     bundle_name: formData.get("bundle_name") as string,
     title: formData.get("title") as string,
-    description: formData.get("description") as string,
     tier1_label: formData.get("tier1_label") as string,
     tier1_discount: formData.get("tier1_discount") as string,
     tier1_price: formData.get("tier1_price") as string,
@@ -125,7 +124,6 @@ export default function VolumeBranding() {
           <Form method="post">
             <input type="hidden" name="bundle_name" value={formState.bundle_name} />
             <input type="hidden" name="title" value={formState.title} />
-            <input type="hidden" name="description" value={formState.description} />
             <input type="hidden" name="tier1_label" value={formState.tier1_label} />
             <input type="hidden" name="tier1_discount" value={formState.tier1_discount} />
             <input type="hidden" name="tier1_price" value={formState.tier1_price} />
