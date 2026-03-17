@@ -1,6 +1,7 @@
 import type { LoaderFunctionArgs } from "react-router";
 import prisma from "../db.server";
 import { BrandingService } from "../services/branding.server";
+import { unauthenticated } from "../shopify.server";
 
 /**
  * API Route: /api/branding.json
