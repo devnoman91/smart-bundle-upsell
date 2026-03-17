@@ -214,6 +214,19 @@ export const CREATE_BRANDING_VOLUME_DEFINITION = `
         name: "Branding - Volume"
         type: "shopify_app_bundlesales_branding_volume"
         fieldDefinitions: [
+          { key: "bundle_name", name: "Bundle Name", type: "single_line_text_field" }
+          { key: "title", name: "Title", type: "single_line_text_field" }
+          { key: "tier1_label", name: "Tier 1 Label", type: "single_line_text_field" }
+          { key: "tier1_discount", name: "Tier 1 Discount", type: "single_line_text_field" }
+          { key: "tier1_price", name: "Tier 1 Price", type: "single_line_text_field" }
+          { key: "tier2_label", name: "Tier 2 Label", type: "single_line_text_field" }
+          { key: "tier2_discount", name: "Tier 2 Discount", type: "single_line_text_field" }
+          { key: "tier2_price", name: "Tier 2 Price", type: "single_line_text_field" }
+          { key: "tier3_label", name: "Tier 3 Label", type: "single_line_text_field" }
+          { key: "tier3_discount", name: "Tier 3 Discount", type: "single_line_text_field" }
+          { key: "tier3_price", name: "Tier 3 Price", type: "single_line_text_field" }
+          { key: "main_bg_color", name: "Main Background Color", type: "single_line_text_field" }
+          { key: "title_text_color", name: "Title Text Color", type: "single_line_text_field" }
           { key: "tier_active_color", name: "Tier Active Color", type: "single_line_text_field" }
           { key: "tier_border_color", name: "Tier Border Color", type: "single_line_text_field" }
           { key: "badge_color", name: "Badge Color", type: "single_line_text_field" }
@@ -266,6 +279,53 @@ export const GET_BRANDING = `
             value
           }
         }
+      }
+    }
+  }
+`;
+
+export const UPDATE_BRANDING = `
+  mutation UpdateBranding($id: ID!, $fields: [MetaobjectFieldInput!]!) {
+    metaobjectUpdate(
+      id: $id
+      metaobject: {
+        fields: $fields
+      }
+    ) {
+      metaobject {
+        id
+        fields {
+          key
+          value
+        }
+      }
+      userErrors {
+        field
+        message
+      }
+    }
+  }
+`;
+
+export const CREATE_BRANDING = `
+  mutation CreateBranding($handle: String!, $type: String!, $fields: [MetaobjectFieldInput!]!) {
+    metaobjectCreate(
+      metaobject: {
+        type: $type
+        handle: $handle
+        fields: $fields
+      }
+    ) {
+      metaobject {
+        id
+        fields {
+          key
+          value
+        }
+      }
+      userErrors {
+        field
+        message
       }
     }
   }

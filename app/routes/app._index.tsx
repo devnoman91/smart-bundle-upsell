@@ -6,16 +6,24 @@ import { boundary } from "@shopify/shopify-app-react-router/server";
 import prisma from "../db.server";
 import { useToast } from "../hooks/useToast";
 import { ensureCartTransformEnabled } from "../utils/cart-transform.server";
+import { migrateBrandingDefinitions } from "../services/setup.server";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
-  const { session } = await authenticate.admin(request);
+  const { session, admin } = await authenticate.admin(request);
 
   // Ensure cart transform is enabled for this store
   if (session) {
     await ensureCartTransformEnabled(session);
   }
 
-  let planInfo = null;
+  // Migrate branding definitions to latest schema
+  try {
+    await migrateBrandingDefinitions(request, admin);
+  } catch (error) {
+    console.warn("Warning: Failed to migrate branding definitions:", error);
+  }
+
+  let planInfo: any = null;
   try {
     if (session?.shop) {
       // TODO: Re-enable once Subscription model is created

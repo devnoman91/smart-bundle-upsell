@@ -81,22 +81,31 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     discount_font_size: formData.get("discount_font_size") as string,
   };
 
-  await brandingService.updateBranding("volume", fields);
-  return { success: true };
+  try {
+    await brandingService.updateBranding("volume", fields);
+    return { success: true };
+  } catch (error) {
+    const errorMsg = error instanceof Error ? error.message : String(error);
+    console.error("Failed to save branding:", errorMsg);
+    return { success: false, error: errorMsg };
+  }
 };
 
 export default function VolumeBranding() {
   const { branding } = useLoaderData<typeof loader>();
   const actionData = useActionData<typeof action>();
-  const { showSuccess } = useToast();
+  const { showSuccess, showError } = useToast();
   const [formState, setFormState] = useState(branding);
   const [showBanner, setShowBanner] = useState(true);
+  const [selectedTier, setSelectedTier] = useState(1); // 0 = tier 1, 1 = tier 2 (popular), 2 = tier 3
 
   useEffect(() => {
     if (actionData?.success) {
       showSuccess("Bundle updated successfully!");
+    } else if (actionData?.error) {
+      showError(`Failed to save: ${actionData.error}`);
     }
-  }, [actionData]);
+  }, [actionData, showSuccess, showError]);
 
   const labelStyle = { fontSize: "15px", fontWeight: "500", color: "#434342CC", marginBottom: "8px", display: "block" };
   const helperTextStyle = { fontSize: "12px", fontWeight: "400", color: "#A3A39F", marginTop: "6px", display: "block" };
@@ -337,15 +346,17 @@ export default function VolumeBranding() {
                   { label: formState.tier2_label || "Buy 3+", discount: formState.tier2_discount || "15", price: formState.tier2_price || "3", popular: true },
                   { label: formState.tier3_label || "Buy 5+", discount: formState.tier3_discount || "20", price: formState.tier3_price || "5", popular: false }
                 ].map((tier,i)=>(
-                  <div key={i} style={{
+                  <div key={i} onClick={() => setSelectedTier(i)} style={{
                     display:"flex",justifyContent:"space-between",alignItems:"center",
-                    border:tier.popular?`2px solid ${formState.main_bg_color || "#0f8144"}`:`1px solid ${formState.tier_border_color}`,
+                    border:selectedTier === i ?`2px solid ${formState.main_bg_color || "#0f8144"}`:`1px solid ${formState.tier_border_color}`,
                     borderRadius: `${formState.border_radius}px`,
                     padding:"10px",
                     marginBottom:"10px",
-                    background: tier.popular ? formState.popular_highlight_color : "transparent",
+                    background: selectedTier === i ? formState.popular_highlight_color : "transparent",
                     position: "relative",
-                    accentColor: formState.main_bg_color || "#0f8144"
+                    cursor: "pointer",
+                    transition: "all 0.2s ease",
+                    boxShadow: selectedTier === i ? "0 2px 8px rgba(0,0,0,0.1)" : "none"
                   }}>
                     {tier.popular && (
                       <div style={{
@@ -366,7 +377,13 @@ export default function VolumeBranding() {
                       </div>
                     )}
                     <div style={{display:"flex",alignItems:"center",gap:"10px"}}>
-                      <input type="radio" defaultChecked={tier.popular} style={{accentColor: formState.main_bg_color || "#0f8144", width: "16px", height: "16px", cursor: "pointer"}} />
+                      <input
+                        type="radio"
+                        checked={selectedTier === i}
+                        onChange={() => setSelectedTier(i)}
+                        onClick={(e) => e.stopPropagation()}
+                        style={{accentColor: formState.main_bg_color || "#0f8144", width: "16px", height: "16px", cursor: "pointer"}}
+                      />
                       <b style={{fontSize: `${formState.title_font_size}px`, color: formState.tier_active_color, fontFamily: formState.font_family}}>{tier.label}</b>
                     </div>
                     <span style={{background: formState.main_bg_color || "#0f8144",color:"#fff",padding:"4px 10px",borderRadius:"8px", fontSize: "13px", fontWeight: "600"}}>

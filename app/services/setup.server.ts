@@ -147,10 +147,10 @@ export async function migrateBrandingDefinitions(request: Request, admin?: any):
       mutation: CREATE_BRANDING_CLASSIC_DEFINITION,
       expectedFields: 11
     },
-    { 
-      type: "shopify_app_bundlesales_branding_volume", 
+    {
+      type: "shopify_app_bundlesales_branding_volume",
       mutation: CREATE_BRANDING_VOLUME_DEFINITION,
-      expectedFields: 8
+      expectedFields: 21
     },
     { 
       type: "shopify_app_bundlesales_branding_pdp", 
@@ -172,22 +172,35 @@ export async function migrateBrandingDefinitions(request: Request, admin?: any):
       
       if (definition) {
         const currentFields = definition.fieldDefinitions.length;
+        console.log(`Branding ${item.type}: found with ${currentFields} fields (expected ${item.expectedFields})`);
         if (currentFields < item.expectedFields) {
-          
+          console.log(`Branding ${item.type}: migrating from ${currentFields} to ${item.expectedFields} fields`);
+
           // Delete old
-          await adminGraphQL(request, `mutation { 
-            metaobjectDefinitionDelete(id: "${definition.id}") { 
-              deletedId 
+          await adminGraphQL(request, `mutation {
+            metaobjectDefinitionDelete(id: "${definition.id}") {
+              deletedId
               userErrors { message }
-            } 
+            }
           }`, {}, admin);
-          
+
           // Create new
-          await adminGraphQL(request, item.mutation, {}, admin);
+          const createResult = await adminGraphQL(request, item.mutation, {}, admin);
+          if (createResult.metaobjectDefinitionCreate?.userErrors?.length > 0) {
+            console.error(`Failed to create branding definition for ${item.type}:`, createResult.metaobjectDefinitionCreate.userErrors);
+          } else {
+            console.log(`Successfully created branding definition for ${item.type}`);
+          }
         }
       } else {
         // Create if missing
-        await adminGraphQL(request, item.mutation, {}, admin);
+        console.log(`Branding ${item.type}: not found, creating...`);
+        const createResult = await adminGraphQL(request, item.mutation, {}, admin);
+        if (createResult.metaobjectDefinitionCreate?.userErrors?.length > 0) {
+          console.error(`Failed to create branding definition for ${item.type}:`, createResult.metaobjectDefinitionCreate.userErrors);
+        } else {
+          console.log(`Successfully created branding definition for ${item.type}`);
+        }
       }
     } catch (e) {
       console.error(`Error migrating branding for ${item.type}:`, e);
