@@ -150,7 +150,7 @@ export async function migrateBrandingDefinitions(request: Request, admin?: any):
     {
       type: "shopify_app_bundlesales_branding_volume",
       mutation: CREATE_BRANDING_VOLUME_DEFINITION,
-      expectedFields: 21
+      expectedFields: 22
     },
     { 
       type: "shopify_app_bundlesales_branding_pdp", 

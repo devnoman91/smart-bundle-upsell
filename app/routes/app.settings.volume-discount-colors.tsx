@@ -34,6 +34,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
       font_family: "Jost",
       title_font_size: "18",
       discount_font_size: "28",
+      selected_tier: "1",
     }
   };
 };
@@ -65,6 +66,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     font_family: formData.get("font_family") as string,
     title_font_size: formData.get("title_font_size") as string,
     discount_font_size: formData.get("discount_font_size") as string,
+    selected_tier: formData.get("selected_tier") as string,
   };
 
   try {
@@ -83,7 +85,7 @@ export default function VolumeBranding() {
   const { showSuccess, showError } = useToast();
   const [formState, setFormState] = useState(branding);
   const [showBanner, setShowBanner] = useState(true);
-  const [selectedTier, setSelectedTier] = useState(1); // 0 = tier 1, 1 = tier 2 (popular), 2 = tier 3
+  const [selectedTier, setSelectedTier] = useState(() => parseInt(branding.selected_tier || "1", 10));
 
   useEffect(() => {
     if (actionData?.success) {
@@ -143,6 +145,7 @@ export default function VolumeBranding() {
             <input type="hidden" name="font_family" value={formState.font_family} />
             <input type="hidden" name="title_font_size" value={formState.title_font_size} />
             <input type="hidden" name="discount_font_size" value={formState.discount_font_size} />
+            <input type="hidden" name="selected_tier" value={String(selectedTier)} />
             <button type="submit" style={{ background: "#3f3f46", color: "#fff", border: "none", padding: "10px 24px", borderRadius: "6px", fontWeight: "600", cursor: "pointer", fontSize: "14px" }}>
               Save Bundle
             </button>

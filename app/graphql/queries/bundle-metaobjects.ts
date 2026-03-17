@@ -235,6 +235,7 @@ export const CREATE_BRANDING_VOLUME_DEFINITION = `
           { key: "font_family", name: "Font Family", type: "single_line_text_field" }
           { key: "title_font_size", name: "Title Font Size", type: "single_line_text_field" }
           { key: "discount_font_size", name: "Discount Font Size", type: "single_line_text_field" }
+          { key: "selected_tier", name: "Selected Tier", type: "single_line_text_field" }
         ]
         access: { storefront: PUBLIC_READ }
       }
