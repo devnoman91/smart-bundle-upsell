@@ -5,7 +5,7 @@
 
 <style>
   /* Bundle Item Styling in Cart Drawer */
-  [data-bundle-item="true"] {
+  [data-bundle-item='true'] {
     border: 2px solid #e5e7eb;
     border-radius: 12px;
     padding: 16px;
@@ -56,7 +56,7 @@
   }
 
   .bundle-cart-items div:before {
-    content: "• ";
+    content: '• ';
     color: #008060;
     font-weight: 600;
   }
@@ -76,8 +76,7 @@
     // Fetch bundles from API for persistent styling
     async function fetchBundlesFromAPI() {
       try {
-        const shop = document.querySelector('[data-shop]')?.dataset.shop ||
-                    window.location.hostname;
+        const shop = document.querySelector('[data-shop]')?.dataset.shop || window.location.hostname;
         const apiUrl = `/apps/bundles?shop=${encodeURIComponent(shop)}&bundleType=bundle-add-to-cart`;
 
         const response = await fetch(apiUrl);
@@ -150,11 +149,11 @@
         }
 
         // Find matching bundle by checking if this variant is in any bundle
-        const matchingBundle = bundles.find(b => {
+        const matchingBundle = bundles.find((b) => {
           // Check both formats: window.bundleCart (variantIds) and API (products with variantId)
           const isInBundle =
             b.variantIds?.includes(variantId) ||
-            b.products?.some(p => {
+            b.products?.some((p) => {
               const pVariantId = String(p.variantId).split('/').pop();
               return pVariantId === variantId;
             });
@@ -184,9 +183,9 @@
           <div class="bundle-cart-wrapper">
             ${imgUrl ? `<div class="bundle-cart-image"><img src="${imgUrl}" alt="${bundleTitle}"></div>` : ''}
             <div class="bundle-cart-content">
-              <h3 class="bundle-cart-title">📦 ${bundleTitle}</h3>
+              <h3 class="bundle-cart-title">${bundleTitle}</h3>
               <div class="bundle-cart-items">
-                ${bundleProducts.map(p => `<div>${p.title}</div>`).join('')}
+                ${bundleProducts.map((p) => `<div>${p.title}</div>`).join('')}
               </div>
             </div>
           </div>
@@ -211,57 +210,61 @@
 
       const sectionsToRefetch = ['cart-drawer', 'cart-icon-bubble'];
 
-      Promise.all(sectionsToRefetch.map(sectionId =>
-        fetch(`/?section_id=${sectionId}`)
-          .then(res => res.text())
-          .then(html => ({ id: sectionId, html }))
-      )).then(results => {
-        results.forEach(result => {
-          if (!result.html) return;
+      Promise.all(
+        sectionsToRefetch.map((sectionId) =>
+          fetch(`/?section_id=${sectionId}`)
+            .then((res) => res.text())
+            .then((html) => ({ id: sectionId, html }))
+        )
+      )
+        .then((results) => {
+          results.forEach((result) => {
+            if (!result.html) return;
 
-          if (result.id === 'cart-icon-bubble') {
-            const bubbleContainer = document.getElementById('cart-icon-bubble');
-            if (bubbleContainer) {
-              const parser = new DOMParser();
-              const doc = parser.parseFromString(result.html, 'text/html');
-              const inner = doc.querySelector('.shopify-section') || doc.body;
-              bubbleContainer.innerHTML = inner.innerHTML;
-              console.log('[Bundle App] Bubble updated');
-            }
-          }
-
-          if (result.id === 'cart-drawer') {
-            const cartDrawer = document.querySelector('cart-drawer');
-            if (cartDrawer) {
-              const parser = new DOMParser();
-              const doc = parser.parseFromString(result.html, 'text/html');
-              const newInner = doc.querySelector('#CartDrawer');
-              const currentInner = document.querySelector('#CartDrawer');
-
-              if (newInner && currentInner) {
-                currentInner.innerHTML = newInner.innerHTML;
-                cartDrawer.classList.remove('is-empty');
-                console.log('[Bundle App] Drawer injected');
-
-                // Style bundle items after drawer loads
-                setTimeout(() => {
-                  styleBundleItems();
-                }, 100);
-
-                setTimeout(() => {
-                  if (typeof cartDrawer.open === 'function') {
-                    cartDrawer.open();
-                  }
-                  cartDrawer.classList.add('active');
-                  cartDrawer.style.visibility = 'visible';
-                  document.body.classList.add('overflow-hidden');
-                  console.log('[Bundle App] Drawer opened');
-                }, 50);
+            if (result.id === 'cart-icon-bubble') {
+              const bubbleContainer = document.getElementById('cart-icon-bubble');
+              if (bubbleContainer) {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(result.html, 'text/html');
+                const inner = doc.querySelector('.shopify-section') || doc.body;
+                bubbleContainer.innerHTML = inner.innerHTML;
+                console.log('[Bundle App] Bubble updated');
               }
             }
-          }
-        });
-      }).catch(err => console.error('[Bundle App] Error:', err));
+
+            if (result.id === 'cart-drawer') {
+              const cartDrawer = document.querySelector('cart-drawer');
+              if (cartDrawer) {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(result.html, 'text/html');
+                const newInner = doc.querySelector('#CartDrawer');
+                const currentInner = document.querySelector('#CartDrawer');
+
+                if (newInner && currentInner) {
+                  currentInner.innerHTML = newInner.innerHTML;
+                  cartDrawer.classList.remove('is-empty');
+                  console.log('[Bundle App] Drawer injected');
+
+                  // Style bundle items after drawer loads
+                  setTimeout(() => {
+                    styleBundleItems();
+                  }, 100);
+
+                  setTimeout(() => {
+                    if (typeof cartDrawer.open === 'function') {
+                      cartDrawer.open();
+                    }
+                    cartDrawer.classList.add('active');
+                    cartDrawer.style.visibility = 'visible';
+                    document.body.classList.add('overflow-hidden');
+                    console.log('[Bundle App] Drawer opened');
+                  }, 50);
+                }
+              }
+            }
+          });
+        })
+        .catch((err) => console.error('[Bundle App] Error:', err));
 
       document.dispatchEvent(new CustomEvent('cart:updated', { detail: { cart: event.detail.cart } }));
       document.dispatchEvent(new CustomEvent('cart:refresh'));
@@ -275,9 +278,9 @@
 </script>
 
 {% schema %}
-  {
-    "name": "App Embed",
-    "target": "body",
-    "settings": []
-  }
+{
+  "name": "App Embed",
+  "target": "body",
+  "settings": []
+}
 {% endschema %}

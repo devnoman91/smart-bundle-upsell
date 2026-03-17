@@ -244,7 +244,7 @@
   }
 </style>
 
-<div class="vd-container" data-shop="{{ shop.permanent_domain }}">
+<div class="vd-container" data-shop="{{ shop.permanent_domain }}" data-product-name="{{ product.title | escape }}">
   <div class="bg-overlay"></div>
   <div id="vd-content">
     <p style="text-align: center; padding: 60px; color: #999;">Loading bundles...</p>
@@ -277,12 +277,42 @@
 
         if (bundles.length === 0) {
           console.log('[Volume Discount] No bundles available');
-          document.getElementById('vd-content').innerHTML =
-            '<p style="text-align: center; padding: 60px; color: #666;">No volume discount bundles available.</p>';
+          document.getElementById('vd-content').innerHTML = '';
           return;
         }
 
-        const bundle = bundles[0];
+        // Get current product name from page
+        const currentProductName = document.querySelector('[data-product-name]')?.dataset.productName ||
+                                   document.querySelector('h1')?.textContent?.trim() ||
+                                   null;
+
+        console.log('[Volume Discount] Current product:', currentProductName);
+
+        // Filter bundles - only show if current product matches bundle products
+        let matchingBundle = null;
+
+        if (currentProductName) {
+          matchingBundle = bundles.find(b => {
+            const bundleProducts = b.products || [];
+            return bundleProducts.some(p =>
+              p.title?.toLowerCase().includes(currentProductName.toLowerCase()) ||
+              currentProductName.toLowerCase().includes(p.title?.toLowerCase())
+            );
+          });
+        }
+
+        if (!matchingBundle) {
+          console.log('[Volume Discount] Current product not in any bundle - hiding bundle');
+          const container = document.querySelector('.vd-container');
+          if (container) {
+            container.style.display = 'none';
+          }
+          document.getElementById('vd-content').innerHTML = '';
+          return;
+        }
+
+        console.log('[Volume Discount] Found matching bundle:', matchingBundle.title);
+        const bundle = matchingBundle;
         console.log('[Volume Discount] Bundle loaded:', bundle.title);
         console.log('[Volume Discount] Bundle configuration:', bundle.configuration);
 
