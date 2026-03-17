@@ -15,7 +15,6 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     branding: branding?.fields || {
       bundle_name: "Volume discount",
       title: "BUY IN BULK AND GET A DISCOUNT!",
-      description: "The more you buy, the more you save!",
       tier1_label: "Buy 2+",
       tier1_discount: "10",
       tier1_price: "2",
@@ -27,12 +26,6 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
       tier3_price: "5",
       main_bg_color: "#0f8144",
       title_text_color: "#ebec04",
-      priority_sequence: "100",
-      bundle_status: "Active",
-      show_widget: "Show",
-      schedule_bundle: false,
-      apply_subscription: true,
-      renewals: "Unlimited",
       tier_active_color: "#111827",
       tier_border_color: "#e5e7eb",
       badge_color: "#dc2626",
@@ -65,12 +58,6 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     tier3_price: formData.get("tier3_price") as string,
     main_bg_color: formData.get("main_bg_color") as string,
     title_text_color: formData.get("title_text_color") as string,
-    priority_sequence: formData.get("priority_sequence") as string,
-    bundle_status: formData.get("bundle_status") as string,
-    show_widget: formData.get("show_widget") as string,
-    schedule_bundle: formData.get("schedule_bundle") === "on",
-    apply_subscription: formData.get("apply_subscription") === "on",
-    renewals: formData.get("renewals") as string,
     tier_active_color: formData.get("tier_active_color") as string,
     tier_border_color: formData.get("tier_border_color") as string,
     badge_color: formData.get("badge_color") as string,
@@ -150,12 +137,6 @@ export default function VolumeBranding() {
             <input type="hidden" name="tier3_price" value={formState.tier3_price} />
             <input type="hidden" name="main_bg_color" value={formState.main_bg_color} />
             <input type="hidden" name="title_text_color" value={formState.title_text_color} />
-            <input type="hidden" name="priority_sequence" value={formState.priority_sequence} />
-            <input type="hidden" name="bundle_status" value={formState.bundle_status} />
-            <input type="hidden" name="show_widget" value={formState.show_widget} />
-            <input type="hidden" name="schedule_bundle" value={formState.schedule_bundle ? "on" : ""} />
-            <input type="hidden" name="apply_subscription" value={formState.apply_subscription ? "on" : ""} />
-            <input type="hidden" name="renewals" value={formState.renewals} />
             <input type="hidden" name="tier_active_color" value={formState.tier_active_color} />
             <input type="hidden" name="tier_border_color" value={formState.tier_border_color} />
             <input type="hidden" name="badge_color" value={formState.badge_color} />
