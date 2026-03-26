@@ -6,25 +6,26 @@
 <style>
   /* Bundle Item Styling in Cart Drawer */
   [data-bundle-item='true'] {
-    border: 2px solid #e5e7eb;
-    border-radius: 12px;
-    padding: 16px;
-    background: #fafafa;
-    margin-bottom: 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 12px;
+    background: #fff;
+    margin-bottom: 8px;
   }
 
   .bundle-cart-wrapper {
     display: flex;
-    gap: 16px;
+    gap: 12px;
   }
 
   .bundle-cart-image {
     flex-shrink: 0;
-    width: 80px;
-    height: 80px;
-    border-radius: 8px;
+    width: 70px;
+    height: 70px;
+    border-radius: 6px;
     overflow: hidden;
-    background: #e5e7eb;
+    background: #f3f4f6;
+    border: 1px solid #e5e7eb;
   }
 
   .bundle-cart-image img {
@@ -35,37 +36,41 @@
 
   .bundle-cart-content {
     flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
   }
 
   .bundle-cart-title {
-    font-size: 18px;
-    font-weight: 600;
+    font-size: 14px;
+    font-weight: 700;
     color: #111827;
-    margin: 0 0 8px 0;
+    margin: 0 0 6px 0;
+    line-height: 1.3;
   }
 
   .bundle-cart-items {
-    font-size: 13px;
+    font-size: 12px;
     color: #6b7280;
-    line-height: 1.6;
-    margin-top: 8px;
+    line-height: 1.5;
+    list-style: none;
+    padding: 0;
+    margin: 0;
   }
 
-  .bundle-cart-items div {
-    margin: 4px 0;
+  .bundle-cart-items li {
+    margin: 3px 0;
+    padding-left: 16px;
+    position: relative;
   }
 
-  .bundle-cart-items div:before {
-    content: '• ';
-    color: #008060;
+  .bundle-cart-items li:before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: #10b981;
     font-weight: 600;
-  }
-
-  .bundle-cart-price {
-    font-size: 16px;
-    font-weight: 700;
-    color: #111827;
-    margin-top: 8px;
+    font-size: 11px;
   }
 </style>
 
@@ -174,9 +179,17 @@
         // Mark as bundle item
         item.setAttribute('data-bundle-item', 'true');
 
-        // Get image from cart item
-        const imgEl = item.querySelector('img');
-        const imgUrl = imgEl?.src || '';
+        // Get image from FIRST product only
+        const firstProductImage = bundleProducts[0]?.image?.url || bundleProducts[0]?.variantImage?.url || '';
+        const fallbackCartImg = item.querySelector('img')?.src || '';
+        const imgUrl = firstProductImage || fallbackCartImg;
+
+        // Extract clean product names (remove variant info)
+        const productNames = bundleProducts.map((p) => {
+          const title = p.title || '';
+          // Remove variant info - handles both ": " and " - " separators
+          return title.split(/\s*[:|-]\s*/)[0].trim();
+        });
 
         // Create bundle display HTML
         const bundleHTML = `
@@ -184,9 +197,9 @@
             ${imgUrl ? `<div class="bundle-cart-image"><img src="${imgUrl}" alt="${bundleTitle}"></div>` : ''}
             <div class="bundle-cart-content">
               <h3 class="bundle-cart-title">${bundleTitle}</h3>
-              <div class="bundle-cart-items">
-                ${bundleProducts.map((p) => `<div>${p.title}</div>`).join('')}
-              </div>
+              <ul class="bundle-cart-items">
+                ${productNames.map((name) => `<li>${name}</li>`).join('')}
+              </ul>
             </div>
           </div>
         `;

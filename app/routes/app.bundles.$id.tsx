@@ -17,12 +17,17 @@ import { useToast } from "../hooks/useToast";
  * Just returns the bundle ID - bundle data is fetched client-side from metaobjects
  */
 export const loader = async ({ request, params }: LoaderFunctionArgs) => {
-  await authenticate.admin(request);
-  // TODO: Enable subscription check once billing is set up
-  // await requireActiveSubscription(request);
+  try {
+    await authenticate.admin(request);
+    // TODO: Enable subscription check once billing is set up
+    // await requireActiveSubscription(request);
 
-  const bundleId = params.id ? decodeURIComponent(params.id) : undefined;
-  return { bundleId };
+    const bundleId = params.id ? decodeURIComponent(params.id) : undefined;
+    return { bundleId };
+  } catch (error) {
+    console.error("[BUNDLE EDIT LOADER] Auth failed:", error);
+    throw error;  // Let the framework handle the redirect
+  }
 };
 
 /**

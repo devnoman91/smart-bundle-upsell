@@ -329,10 +329,13 @@ export default function VolumeBranding() {
                   { label: formState.tier3_label || "Buy 5+", discount: formState.tier3_discount || "20", price: formState.tier3_price || "5", popular: false }
                 ].map((tier,i)=>(
                   <div key={i} onClick={() => setSelectedTier(i)} style={{
-                    display:"flex",justifyContent:"space-between",alignItems:"center",
+                    display:"grid",
+                    gridTemplateColumns: "auto 1fr auto auto auto",
+                    gap: "12px",
+                    alignItems: "center",
                     border:selectedTier === i ?`2px solid ${formState.main_bg_color || "#0f8144"}`:`1px solid ${formState.tier_border_color}`,
                     borderRadius: `${formState.border_radius}px`,
-                    padding:"10px",
+                    padding:"16px",
                     marginBottom:"10px",
                     background: selectedTier === i ? formState.popular_highlight_color : "transparent",
                     position: "relative",
@@ -340,44 +343,23 @@ export default function VolumeBranding() {
                     transition: "all 0.2s ease",
                     boxShadow: selectedTier === i ? "0 2px 8px rgba(0,0,0,0.1)" : "none"
                   }}>
-                    {tier.popular && (
-                      <div style={{
-                        position: "absolute",
-                        top: "-12px",
-                        left: "50%",
-                        transform: "translateX(-50%)",
-                        background: formState.badge_color,
-                        color: "#fff",
-                        padding: "2px 8px",
-                        borderRadius: "10px",
-                        fontSize: "9px",
-                        fontWeight: "700",
-                        textTransform: "uppercase",
-                        whiteSpace: "nowrap"
-                      }}>
-                        Most Popular
-                      </div>
-                    )}
-                    <div style={{display:"flex",alignItems:"center",gap:"10px"}}>
-                      <input
-                        type="radio"
-                        checked={selectedTier === i}
-                        onChange={() => setSelectedTier(i)}
-                        onClick={(e) => e.stopPropagation()}
-                        style={{accentColor: formState.main_bg_color || "#0f8144", width: "16px", height: "16px", cursor: "pointer"}}
-                      />
-                      <b style={{fontSize: `${formState.title_font_size}px`, color: formState.tier_active_color, fontFamily: formState.font_family}}>{tier.label}</b>
-                    </div>
-                    <span style={{background: formState.main_bg_color || "#0f8144",color:"#fff",padding:"4px 10px",borderRadius:"8px", fontSize: "13px", fontWeight: "600"}}>
+                    <input
+                      type="radio"
+                      checked={selectedTier === i}
+                      onChange={() => setSelectedTier(i)}
+                      onClick={(e) => e.stopPropagation()}
+                      style={{accentColor: formState.main_bg_color || "#0f8144", width: "16px", height: "16px", cursor: "pointer"}}
+                    />
+                    <b style={{fontSize: "15px", fontWeight: "700", color: formState.tier_active_color, fontFamily: formState.font_family, whiteSpace: "nowrap"}}>{tier.label}</b>
+                    <span style={{background: "#111827",color:"#fff",padding:"6px 12px",borderRadius:"8px", fontSize: "13px", fontWeight: "700", whiteSpace: "nowrap"}}>
                       Save {tier.discount}%
                     </span>
-                    <span style={{fontSize: "14px", color: "#6b7280"}}>${tier.price}.00</span>
+                    <span style={{fontSize: "15px", fontWeight: "700", color: formState.tier_active_color, whiteSpace: "nowrap"}}>${tier.price}.00</span>
+                    <button style={{padding:"8px 16px",background: selectedTier === i ? formState.main_bg_color || "#0f8144" : "#e5e7eb",color: selectedTier === i ? "#fff" : "#9ca3af",border:"0",borderRadius:"6px", fontWeight: "600", fontSize: "13px", cursor: selectedTier === i ? "pointer" : "not-allowed", whiteSpace: "nowrap"}}>
+                      Add To Cart
+                    </button>
                   </div>
                 ))}
-
-                <button style={{width:"100%",padding:"12px",background: formState.main_bg_color || "#0f8144",color:"#fff",border:"0",borderRadius:"8px", fontWeight: "700", fontSize: "16px", cursor: "pointer"}}>
-                  Add To Cart
-                </button>
 
               </div>
             </div>

@@ -21,13 +21,18 @@ const bundleTypeNames: Record<string, string> = {
 };
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
-  await authenticate.admin(request);
-  // TODO: Enable subscription check once billing is set up
-  // await requireActiveSubscription(request);
+  try {
+    await authenticate.admin(request);
+    // TODO: Enable subscription check once billing is set up
+    // await requireActiveSubscription(request);
 
-  const url = new URL(request.url);
-  const selectedType = url.searchParams.get("type") || "bundle-add-to-cart";
-  return { selectedType };
+    const url = new URL(request.url);
+    const selectedType = url.searchParams.get("type") || "bundle-add-to-cart";
+    return { selectedType };
+  } catch (error) {
+    console.error("[BUNDLE NEW LOADER] Auth failed:", error);
+    throw error;  // Let the framework handle the redirect
+  }
 };
 
 export const action = async ({ request }: ActionFunctionArgs) => {
