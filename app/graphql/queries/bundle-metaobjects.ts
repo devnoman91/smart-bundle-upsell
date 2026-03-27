@@ -253,12 +253,9 @@ export const CREATE_BRANDING_PDP_DEFINITION = `
         name: "Branding - PDP"
         type: "shopify_app_bundlesales_branding_pdp"
         fieldDefinitions: [
-          { key: "primary_color", name: "Primary Color", type: "single_line_text_field" }
           { key: "accent_color", name: "Accent Color", type: "single_line_text_field" }
           { key: "button_text_color", name: "Button Text Color", type: "single_line_text_field" }
-          { key: "border_radius", name: "Border Radius", type: "single_line_text_field" }
-          { key: "font_family", name: "Font Family", type: "single_line_text_field" }
-          { key: "shadow_style", name: "Shadow Style", type: "single_line_text_field" }
+          { key: "button_label", name: "Button Label", type: "single_line_text_field" }
         ]
         access: { storefront: PUBLIC_READ }
       }

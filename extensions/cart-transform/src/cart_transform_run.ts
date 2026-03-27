@@ -72,7 +72,7 @@ export function run(input: RunInput): CartTransformRunResult {
 
     // Handle different bundle types
     switch (bundleType) {
-      case "bundle_add_to_cart":
+      case "classic":
       case "bundle_pdp":
         // Main bundle type - uses linesMerge with discount
         if (bundleLines.length < 2) {

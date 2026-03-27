@@ -4,7 +4,7 @@ import { boundary } from "@shopify/shopify-app-react-router/server";
 import { AppProvider } from "@shopify/shopify-app-react-router/react";
 
 import { authenticate } from "../shopify.server";
-import { ensureBrandingDefinitions, migrateBrandingDefinitions } from "../services/setup.server";
+import { ensureBrandingDefinitions, migrateBrandingDefinitions, ensureAppSetup } from "../services/setup.server";
 import prisma from "../db.server";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
@@ -16,9 +16,11 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     const { admin, session } = await authenticate.admin(request);
     await migrateBrandingDefinitions(request, admin);
 
-    if (!session?.shop) {
+    if (!session?.shop || !session?.accessToken) {
       throw new Error("No session or shop found");
     }
+
+    await ensureAppSetup(admin);
 
     const apiKey = process.env.SHOPIFY_API_KEY;
     if (!apiKey) {

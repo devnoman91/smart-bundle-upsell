@@ -144,6 +144,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
             ... on Product {
               id
               title
+              description
               featuredImage {
                 url
                 altText
@@ -175,8 +176,6 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
           if (product) {
             const firstVariant = product.variants.edges[0]?.node;
 
-            // DEBUG: Log variant data structure
-
             // Try multiple price field options
             const price =
               firstVariant?.priceV2?.amount ||
@@ -184,8 +183,15 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
               firstVariant?.presentmentPrices?.edges[0]?.node?.price?.amount ||
               "0.00";
 
+            console.log(`[API BUNDLES] Product ${product.id}:`, {
+              title: product.title,
+              hasImage: !!product.featuredImage,
+              imageUrl: product.featuredImage?.url,
+            });
+
             productDetails[product.id] = {
               title: product.title,
+              description: product.description || "",
               image: product.featuredImage,
               price: String(price),
               variantId: firstVariant?.id || null,  // ← Add variantId (crucial for add-to-cart)

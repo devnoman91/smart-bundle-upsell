@@ -20,12 +20,11 @@
   /* Accent line */
   .bundle-pdp::before {
     content: '';
-    position: absolute;
+
     top: 0;
     left: 0;
     width: 4px;
     height: 100%;
-    background: var(--branding-primary, #111827);
   }
 
   .bundle-pdp-title {
@@ -37,187 +36,13 @@
     align-items: center;
     gap: 12px;
     letter-spacing: -0.025em;
+    justify-content: center;
   }
 
   .bundle-pdp-main {
     display: flex;
     flex-direction: column;
     gap: 24px;
-  }
-
-  @media (min-width: 1024px) {
-    .bundle-pdp-main {
-      flex-direction: row;
-      align-items: flex-start;
-      gap: 32px;
-    }
-    
-    .bundle-pdp-items {
-      flex: 1.2;
-      margin-bottom: 0;
-    }
-    
-    .bundle-pdp-footer {
-      flex: 1;
-      border-top: none;
-      border-left: 1px solid #f3f4f6;
-      padding-top: 0;
-      padding-left: 32px;
-      margin-top: 0;
-      position: sticky;
-      top: 20px;
-    }
-  }
-
-  .bundle-pdp-items {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .bundle-pdp-item {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 12px;
-    background: #f9fafb;
-    border-radius: 12px;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    border: 1px solid #f3f4f6;
-  }
-
-  .bundle-pdp-item:hover {
-    transform: translateX(4px);
-    border-color: var(--bundle-primary, #111827);
-    background: #ffffff;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-  }
-
-  .bundle-pdp-item-img {
-    width: 72px;
-    height: 72px;
-    background: #ffffff;
-    border-radius: 8px;
-    object-fit: cover;
-    border: 1px solid #f3f4f6;
-  }
-
-  .bundle-pdp-item-info {
-    flex: 1;
-  }
-
-  .bundle-pdp-item-title {
-    font-size: 15px;
-    font-weight: 600;
-    color: #111827;
-    margin: 0 0 4px 0;
-  }
-
-  .bundle-pdp-item-price {
-    font-size: 14px;
-    color: #4b5563;
-    font-weight: 700;
-  }
-
-  .bundle-pdp-footer {
-    border-top: 1px solid #f3f4f6;
-    padding-top: 24px;
-    margin-top: 10px;
-  }
-
-  .bundle-pdp-price-sum {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 24px;
-    background: #f8fafc;
-    padding: 12px 16px;
-    border-radius: 8px;
-  }
-
-  .bundle-pdp-total-label {
-    font-size: 15px;
-    color: #475569;
-    font-weight: 700;
-  }
-
-  .bundle-pdp-total-price {
-    font-size: 24px;
-    font-weight: 800;
-    color: var(--bundle-primary, #111827);
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-  }
-
-  .bundle-pdp-original-price {
-    text-decoration: line-through;
-    color: #94a3b8;
-    font-size: 14px;
-    font-weight: 500;
-  }
-
-  .bundle-pdp-btn {
-    width: 100%;
-    padding: 18px 24px;
-    background: var(--bundle-primary, #111827);
-    color: var(--bundle-btn-text, #ffffff);
-    border: none;
-    border-radius: 12px;
-    font-size: 17px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
-  }
-
-  .bundle-pdp-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
-    filter: brightness(1.1);
-  }
-
-  .bundle-pdp-discount-tag {
-    background: var(--bundle-primary, #111827);
-    color: var(--bundle-btn-text, white);
-    padding: 4px 14px;
-    border-radius: 9999px;
-    font-size: 13px;
-    font-weight: 800;
-    text-transform: uppercase;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-  }
-
-  .bundle-pdp.loading {
-    min-height: 400px;
-    border: 1px solid #f3f4f6;
-    background: linear-gradient(90deg, #f9fafb 25%, #f3f4f6 50%, #f9fafb 75%);
-    background-size: 200% 100%;
-    animation: shimmer 1.5s infinite linear;
-  }
-
-  @keyframes shimmer {
-    0% { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
-  }
-
-  /* Layout variations */
-  .bundle-pdp-items--stacked {
-    flex-direction: column;
-  }
-
-  .bundle-pdp-items--side_by_side {
-    flex-direction: row;
-    flex-wrap: wrap;
-  }
-
-  .bundle-pdp-items--grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   }
 
   .bundle-pdp-main--stacked {
@@ -232,17 +57,196 @@
     flex-direction: column;
   }
 
+  .bundle-pdp-items {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  @media (max-width: 1024px) {
+    .bundle-pdp-items {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .bundle-pdp-items {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .bundle-pdp-item {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    background: #ffffff;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .bundle-pdp-item:hover {
+    border-color: var(--bundle-primary, #111827);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+  }
+
+  .bundle-pdp-item-img {
+    width: 100%;
+    height: 200px;
+    background: #f3f4f6;
+    border-radius: 8px;
+    object-fit: cover;
+    border: none;
+  }
+
+  .bundle-pdp-item-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .bundle-pdp-item-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #111827;
+    margin: 0;
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  .bundle-pdp-item-description {
+    font-size: 13px;
+    color: #6b7280;
+    margin: 0;
+    line-height: 1.4;
+  }
+
+  .bundle-pdp-item-price {
+    font-size: 15px;
+    color: var(--bundle-primary, #111827);
+    font-weight: 700;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .bundle-pdp-footer {
+    border-top: none;
+    padding-top: 24px;
+    margin-top: 0;
+  }
+
+  .bundle-pdp-price-sum {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 24px;
+    background: transparent;
+    padding: 12px 0;
+    border-bottom: 1px solid #e5e7eb;
+    border-radius: 0;
+  }
+
+  .bundle-pdp-total-label {
+    font-size: 14px;
+    color: #6b7280;
+    font-weight: 600;
+  }
+
+  .bundle-pdp-total-price {
+    font-size: 24px;
+    font-weight: 800;
+    color: #111827;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .bundle-pdp-original-price {
+    text-decoration: line-through;
+    color: #9ca3af;
+    font-size: 13px;
+    font-weight: 500;
+    margin-right: 6px;
+  }
+
+  .bundle-pdp-discounted-price {
+    color: #dc2626;
+    font-weight: 700;
+  }
+
+  .bundle-pdp-btn {
+    width: 100%;
+    padding: 16px 24px;
+    background: #0e4627;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 2px 8px rgba(5, 150, 105, 0.2);
+  }
+
+  .bundle-pdp-btn:hover {
+    background: #047857;
+    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+    transform: translateY(-1px);
+  }
+
+  .bundle-pdp-discount-tag {
+    background: var(--bundle-primary, #111827);
+    color: var(--bundle-btn-text, white);
+    padding: 4px 14px;
+    border-radius: 9999px;
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  }
+
+  .bundle-pdp.loading {
+    min-height: 400px;
+    border: 1px solid #f3f4f6;
+    background: linear-gradient(90deg, #f9fafb 25%, #f3f4f6 50%, #f9fafb 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite linear;
+  }
+
+  @keyframes shimmer {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+
+  /* Layout variations */
+  .bundle-pdp-items--stacked {
+    grid-template-columns: 1fr;
+  }
+
+  .bundle-pdp-items--side_by_side {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .bundle-pdp-items--grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
   @media (min-width: 768px) {
     .bundle-pdp-main--side_by_side {
       gap: 32px;
-    }
-
-    .bundle-pdp-items--side_by_side {
-      flex: 1.2;
-    }
-
-    .bundle-pdp-footer {
-      flex: 1;
     }
   }
 </style>
@@ -250,115 +254,137 @@
 <div
   id="bundle-pdp-{{ section.id }}"
   class="bundle-pdp"
-  data-section-id="{{ section.id }}"
   data-product-id="{{ product.id }}"
   data-shop="{{ shop.permanent_domain }}"
-  data-layout="{{ section.settings.layout }}"
-  data-products-count="{{ section.settings.products_to_show }}"
-  data-show-images="{{ section.settings.show_product_images }}"
-  data-show-prices="{{ section.settings.show_product_prices }}"
-  data-show-discount="{{ section.settings.show_discount_badge }}"
-  style="
-    display: none;
-    --bundle-primary: {{ section.settings.primary_color }};
-    --bundle-btn-text: {{ section.settings.button_text_color }};
-    --bundle-heading-color: {{ section.settings.heading_color }};
-    --bundle-bg: {{ section.settings.bg_color }};
-    --bundle-card-bg: {{ section.settings.card_bg_color }};
-  "
+  style="display: none;"
 ></div>
 
 <script>
-(function() {
-  const container = document.getElementById('bundle-pdp-{{ section.id }}');
+  (function () {
+    const container = document.getElementById('bundle-pdp-{{ section.id }}');
 
-  // Get settings from data attributes (like easy-recs)
-  const settings = {
-    layout: container.dataset.layout || 'stacked',
-    productCount: parseInt(container.dataset.productsCount || '4'),
-    showImages: container.dataset.showImages === 'true',
-    showPrices: container.dataset.showPrices === 'true',
-    showDiscount: container.dataset.showDiscount === 'true'
-  };
+    // Hardcoded settings (no schema configuration needed)
+    const settings = {
+      layout: 'grid',
+      productCount: 4,
+      showImages: true, // Always show images
+      showPrices: true,
+      showDiscount: false,
+    };
 
-  const productId = container.dataset.productId;
-  const shop = container.dataset.shop;
-  const fetchUrl = `/apps/bundles?shop=${shop}&productId=${productId}&bundleType=bundle_pdp`;
+    const shop = container.dataset.shop;
+    const fetchUrl = `/apps/bundles?shop=${shop}&bundleType=bundle_pdp`;
 
-  async function init() {
-    try {
-      const response = await fetch(fetchUrl);
-      const data = await response.json();
+    async function init() {
+      try {
+        const response = await fetch(fetchUrl);
+        const data = await response.json();
 
-      if (!data.bundles || data.bundles.length === 0) {
+        if (!data.bundles || data.bundles.length === 0) {
+          container.style.display = 'none';
+          return;
+        }
+
+        const bundle = data.bundles[0];
+        const branding = data.branding?.pdp || {};
+
+        renderBundle(bundle, branding);
+      } catch (e) {
+        console.error('[PDP Bundle] Init error:', e);
         container.style.display = 'none';
-        return;
       }
-
-      const bundle = data.bundles[0];
-      const branding = data.branding?.pdp || {};
-
-      renderBundle(bundle, branding);
-    } catch (e) {
-      console.error('[PDP Bundle] Init error:', e);
-      container.style.display = 'none';
     }
-  }
 
-  function renderBundle(bundle, branding) {
-    container.classList.remove('loading');
-    container.style.display = 'block';
+    function renderBundle(bundle, branding) {
+      container.classList.remove('loading');
+      container.style.display = 'block';
 
-    // Apply branding colors over schema colors
-    if (branding.primary_color) container.style.setProperty('--bundle-primary', branding.primary_color);
-    if (branding.button_text_color) container.style.setProperty('--bundle-btn-text', branding.button_text_color);
-    if (branding.heading_color) container.style.setProperty('--bundle-heading-color', branding.heading_color);
-    if (branding.background_color) container.style.setProperty('--bundle-bg', branding.background_color);
+      // Apply branding colors from PDP settings
+      const accentColor = branding.accent_color || '#111827';
+      const btnTextColor = branding.button_text_color || '#ffffff';
+      const buttonLabel = branding.button_label || 'Shop Bundle';
 
-    // Apply layout class
-    container.classList.add(`bundle-pdp--${settings.layout}`);
+      container.style.setProperty('--bundle-primary', accentColor);
+      container.style.setProperty('--bundle-btn-text', btnTextColor);
+      container.style.setProperty('--bundle-heading-color', accentColor);
 
-    const products = bundle.products || [];
-    let totalPrice = 0;
+      // Apply to button specifically
+      const styleSheet = document.createElement('style');
+      styleSheet.textContent = `
+        #bundle-pdp-${bundle.id.split('/').pop()} .bundle-pdp-btn {
+          background: ${accentColor} !important;
+          color: ${btnTextColor} !important;
+        }
+        #bundle-pdp-${bundle.id.split('/').pop()} .bundle-pdp-btn:hover {
+          background: ${accentColor} !important;
+          opacity: 0.9;
+        }
+        #bundle-pdp-${bundle.id.split('/').pop()} .bundle-pdp-title {
+          color: ${accentColor} !important;
+        }
+      `;
+      document.head.appendChild(styleSheet);
 
-    // Limit products to setting
-    const limitedProducts = products.slice(0, settings.productCount);
+      // Apply layout class
+      container.classList.add(`bundle-pdp--${settings.layout}`);
 
-    const productsHtml = limitedProducts.map((p, idx) => {
-      const priceVal = parseFloat(p.price || 0);
-      totalPrice += priceVal;
+      const products = bundle.products || [];
+      let totalPrice = 0;
 
-      const priceHtml = settings.showPrices ? `<p class="bundle-pdp-item-price">${Shopify.formatMoney ? Shopify.formatMoney(priceVal * 100) : '$' + priceVal.toFixed(2)}</p>` : '';
-      const imageHtml = settings.showImages ? `<img src="${p.image?.url || 'https://cdn.shopify.com/s/files/1/0533/2089/files/placeholder-images-image_600x.png'}" class="bundle-pdp-item-img" alt="${p.title}">` : '';
+      // Limit products to setting
+      const limitedProducts = products.slice(0, settings.productCount);
 
-      return `
+      const productsHtml = limitedProducts
+        .map((p, idx) => {
+          const priceVal = parseFloat(p.price || 0);
+          totalPrice += priceVal;
+
+          const imageHtml = settings.showImages
+            ? `<img src="${p.image?.url || '/cdn/shop/t/placeholder.png'}" class="bundle-pdp-item-img" alt="${
+                p.title
+              }" onerror="this.src='/cdn/shop/t/placeholder.png'">`
+            : '';
+
+          const priceHtml = settings.showPrices
+            ? `<p class="bundle-pdp-item-price">${
+                Shopify.formatMoney ? Shopify.formatMoney(priceVal * 100) : '$' + priceVal.toFixed(2)
+              }</p>`
+            : '';
+
+          const descriptionHtml = p.description
+            ? `<p class="bundle-pdp-item-description">${p.description.substring(0, 80)}${
+                p.description.length > 80 ? '...' : ''
+              }</p>`
+            : '';
+
+          return `
         <div class="bundle-pdp-item">
           ${imageHtml}
           <div class="bundle-pdp-item-info">
             <p class="bundle-pdp-item-title">${p.title}</p>
+            ${descriptionHtml}
             ${priceHtml}
           </div>
         </div>
       `;
-    }).join('');
+        })
+        .join('');
 
-    let discountedTotal = totalPrice;
-    if (bundle.discountType === 'percentage') {
-      discountedTotal = totalPrice * (1 - parseFloat(bundle.discountValue) / 100);
-    } else if (bundle.discountType === 'fixed') {
-      discountedTotal = Math.max(0, totalPrice - parseFloat(bundle.discountValue));
-    }
+      let discountedTotal = totalPrice;
+      if (bundle.discountType === 'percentage') {
+        discountedTotal = totalPrice * (1 - parseFloat(bundle.discountValue) / 100);
+      } else if (bundle.discountType === 'fixed') {
+        discountedTotal = Math.max(0, totalPrice - parseFloat(bundle.discountValue));
+      }
 
-    const hasDiscount = discountedTotal < totalPrice;
-    const discountBadge = settings.showDiscount && hasDiscount && bundle.discountType === 'percentage'
-      ? `<span class="bundle-pdp-discount-tag">-${bundle.discountValue}%</span>`
-      : '';
+      const hasDiscount = discountedTotal < totalPrice;
+      const discountBadge =
+        settings.showDiscount && hasDiscount && bundle.discountType === 'percentage'
+          ? `<span class="bundle-pdp-discount-tag">-${bundle.discountValue}%</span>`
+          : '';
 
-    container.innerHTML = `
+      const html = `
       <h3 class="bundle-pdp-title">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
-        </svg>
         ${bundle.title}
       </h3>
 
@@ -371,193 +397,119 @@
           <div class="bundle-pdp-price-sum">
             <span class="bundle-pdp-total-label">Bundle Total</span>
             <div class="bundle-pdp-total-price">
-              ${hasDiscount ? `<span class="bundle-pdp-original-price">${Shopify.formatMoney ? Shopify.formatMoney(totalPrice * 100) : '$' + totalPrice.toFixed(2)}</span>` : ''}
-              <span>${Shopify.formatMoney ? Shopify.formatMoney(discountedTotal * 100) : '$' + discountedTotal.toFixed(2)}</span>
+              ${
+                hasDiscount
+                  ? `<span class="bundle-pdp-original-price">${
+                      Shopify.formatMoney ? Shopify.formatMoney(totalPrice * 100) : '$' + totalPrice.toFixed(2)
+                    }</span>`
+                  : ''
+              }
+              <span class="bundle-pdp-${hasDiscount ? 'discounted-' : ''}price">${
+        Shopify.formatMoney ? Shopify.formatMoney(discountedTotal * 100) : '$' + discountedTotal.toFixed(2)
+      }</span>
             </div>
           </div>
 
           <button class="bundle-pdp-btn" id="bundle-pdp-add-${bundle.id}">
-            ${bundle.title} - Add to Cart
-            ${discountBadge}
+            ${buttonLabel}
           </button>
+          <p style="text-align: center; font-size: 12px; color: #6b7280; margin: 8px 0 0 0;">
+            Discounts will be applied at checkout.
+          </p>
         </div>
       </div>
     `;
 
-    document.getElementById(`bundle-pdp-add-${bundle.id}`).addEventListener('click', () => {
-      addBundleToCart(bundle);
-    });
-  }
+      container.innerHTML = html;
 
-  async function addBundleToCart(bundle) {
-    const btn = document.getElementById(`bundle-pdp-add-${bundle.id}`);
-    const originalContent = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerHTML = 'Adding...';
+      document.getElementById(`bundle-pdp-add-${bundle.id}`).addEventListener('click', () => {
+        addBundleToCart(bundle);
+      });
+    }
 
-    const firstVariantId = bundle.products[0]?.variantId || bundle.products[0]?.productId;
-    const parentId = firstVariantId.includes('gid://') ? firstVariantId.split('/').pop() : firstVariantId;
+    async function addBundleToCart(bundle) {
+      const btn = document.getElementById(`bundle-pdp-add-${bundle.id}`);
+      const originalContent = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = 'Adding...';
 
-    const items = bundle.products.map((p, idx) => {
-      let vId = p.variantId || p.productId;
-      if (vId.includes('gid://')) {
-        vId = vId.split('/').pop();
-      }
-      
-      const props = {
-        '_bundle_id': bundle.id,
-        '_bundle_type': 'bundle_pdp',
-        'Bundle': bundle.title, // Visible property
-        '_bundle_discount_type': bundle.discountType,
-        '_bundle_discount_amount': bundle.discountType === 'fixed' ? bundle.discountValue : '',
-        '_bundle_discount_percentage': bundle.discountType === 'percentage' ? bundle.discountValue : '',
-        '_bundle_parent_variant_id': parentId
-      };
+      const firstVariantId = bundle.products[0]?.variantId || bundle.products[0]?.productId;
+      const parentId = firstVariantId.includes('gid://') ? firstVariantId.split('/').pop() : firstVariantId;
 
-      // Add individual component info as visible properties for the drawer
-      props[`Included Product ${idx + 1}`] = p.title;
+      const items = bundle.products.map((p, idx) => {
+        let vId = p.variantId || p.productId;
+        if (vId.includes('gid://')) {
+          vId = vId.split('/').pop();
+        }
 
-      return {
-        id: vId,
-        quantity: 1,
-        properties: props
-      };
-    });
+        const props = {
+          _bundle_id: bundle.id,
+          _bundle_type: 'bundle_pdp',
+          _bundle_title: bundle.title,
+          _bundle_discount_type: bundle.discountType,
+          _bundle_discount_amount: bundle.discountType === 'fixed' ? bundle.discountValue : '',
+          _bundle_discount_percentage: bundle.discountType === 'percentage' ? bundle.discountValue : '',
+          _bundle_parent_variant_id: parentId,
+        };
 
-    try {
-      const response = await fetch('/cart/add.js', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items })
+        // Add individual component info as hidden properties
+        props[`_included_product_${idx + 1}`] = p.title;
+
+        return {
+          id: vId,
+          quantity: 1,
+          properties: props,
+        };
       });
 
-      const data = await response.json();
+      try {
+        const response = await fetch('/cart/add.js', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items }),
+        });
 
-      if (response.ok) {
-        btn.innerHTML = '✓ Added to Cart!';
-        btn.style.background = '#059669';
-        
-        // Dispatch event for App Embed to handle robust refresh
-        document.dispatchEvent(new CustomEvent('bundle:added_to_cart', {
-          detail: { 
-            bundle: bundle,
-            cart: data
-          }
-        }));
+        const data = await response.json();
 
-        // fallback reset after 3s
-        setTimeout(() => { 
+        if (response.ok) {
+          btn.innerHTML = '✓ Added to Cart!';
+          btn.style.background = '#10b981';
+
+          // Redirect to cart page
+          setTimeout(() => {
+            window.location.href = '/cart';
+          }, 500);
+        } else {
+          throw new Error('Cart API Error');
+        }
+      } catch (e) {
+        btn.innerHTML = 'Error adding to cart';
+        btn.style.background = '#ef4444';
+        btn.disabled = false;
+        setTimeout(() => {
           btn.innerHTML = originalContent;
           btn.style.background = '';
-          btn.disabled = false;
-        }, 3000);
-      } else {
-        throw new Error('Cart API Error');
+        }, 2000);
       }
-    } catch (e) {
-      btn.innerHTML = 'Error adding Bundle';
-      btn.style.background = '#dc2626';
-      btn.disabled = false;
-      setTimeout(() => { 
-        btn.innerHTML = originalContent;
-        btn.style.background = '';
-      }, 2000);
     }
-  }
 
-  // Listen for Shopify theme editor changes
-  document.addEventListener('shopify:section:load', function(event) {
-    console.log('[PDP Bundle] Section reloaded in theme editor');
-    init();
-  });
+    // Listen for Shopify theme editor changes
+    document.addEventListener('shopify:section:load', function (event) {
+      console.log('[PDP Bundle] Section reloaded in theme editor');
+      init();
+    });
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
-})();
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  })();
 </script>
 
 {% schema %}
 {
-  "name": "PDP Bundle Block",
-  "target": "section",
-  "settings": [
-    {
-      "type": "text",
-      "id": "heading",
-      "label": "Heading",
-      "default": "Complete Your Bundle"
-    },
-    {
-      "type": "select",
-      "id": "layout",
-      "label": "Layout",
-      "options": [
-        { "value": "stacked", "label": "Stacked" },
-        { "value": "side_by_side", "label": "Side by Side" },
-        { "value": "grid", "label": "Grid" }
-      ],
-      "default": "stacked"
-    },
-    {
-      "type": "range",
-      "id": "products_to_show",
-      "label": "Products to show",
-      "min": 2,
-      "max": 10,
-      "step": 1,
-      "default": 4
-    },
-    {
-      "type": "checkbox",
-      "id": "show_product_images",
-      "label": "Show product images",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "show_product_prices",
-      "label": "Show prices",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "show_discount_badge",
-      "label": "Show discount badge",
-      "default": true
-    },
-    {
-      "type": "color",
-      "id": "heading_color",
-      "label": "Heading color",
-      "default": "#333333"
-    },
-    {
-      "type": "color",
-      "id": "primary_color",
-      "label": "Button color",
-      "default": "#111827"
-    },
-    {
-      "type": "color",
-      "id": "button_text_color",
-      "label": "Button text color",
-      "default": "#ffffff"
-    },
-    {
-      "type": "color",
-      "id": "bg_color",
-      "label": "Background color",
-      "default": "#ffffff"
-    },
-    {
-      "type": "color",
-      "id": "card_bg_color",
-      "label": "Card background color",
-      "default": "#f9f9f9"
-    }
-  ]
+  "name": "PDP Bundle",
+  "target": "section"
 }
 {% endschema %}

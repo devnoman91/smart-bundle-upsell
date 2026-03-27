@@ -12,8 +12,13 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { session, admin } = await authenticate.admin(request);
 
   // Ensure cart transform is enabled for this store
-  if (session) {
-    await ensureCartTransformEnabled(session);
+  if (admin) {
+    try {
+      await ensureCartTransformEnabled(admin);
+    } catch (error) {
+      console.warn("[Cart Transform] Error ensuring cart transform (non-critical):", error);
+      // Continue anyway, cart transform is optional
+    }
   }
 
   // Migrate branding definitions to latest schema

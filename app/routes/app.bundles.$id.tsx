@@ -52,17 +52,32 @@ export const action = async ({ request, params }: ActionFunctionArgs) => {
 
 
     if (submitAction === "update") {
-      const bundleData = {
+      const bundleType = formData.get("bundleType") as any;
+      const bundleData: any = {
         title: formData.get("title") as string,
         description: formData.get("description") as string,
-        bundleType: formData.get("bundleType") as any,
-        discountType: formData.get("discountType") as any,
-        discountValue: parseFloat(formData.get("discountValue") as string) || 0,
+        bundleType,
+        discountType: bundleType === "volume_discount" ? "percentage" : (formData.get("discountType") as any),
+        discountValue: bundleType === "volume_discount" ? 0 : (parseFloat(formData.get("discountValue") as string) || 0),
         status: formData.get("status") as any,
         products: JSON.parse(
           (formData.get("products") as string) || "[]"
         ),
       };
+
+      // Add tiers for volume_discount bundles
+      if (bundleType === "volume_discount") {
+        const tiersJson = formData.get("tiers") as string;
+        if (tiersJson) {
+          const tiers = JSON.parse(tiersJson);
+          bundleData.configuration = {
+            tiers: tiers.map((t: any) => ({
+              qty: t.qty,
+              discountPct: t.discountPct,
+            })),
+          };
+        }
+      }
 
       await bundleService.updateBundle(bundleId!, bundleData);
       return { success: true };
@@ -99,6 +114,7 @@ export default function EditBundle() {
     discountValue: 0,
     status: "draft" as any,
     products: [] as any[],
+    tiers: [] as { qty: number; discountPct: number }[],
   });
 
   useEffect(() => {
@@ -132,7 +148,9 @@ export default function EditBundle() {
             productId: p.productId,
             variantId: p.variantId || p.productId,
             quantity: p.quantity,
+            title: p.title,
           })),
+          tiers: foundBundle.configuration?.tiers || [],
         });
         setLoading(false);
       } catch (err) {
@@ -172,174 +190,78 @@ export default function EditBundle() {
     formDataObj.append("discountValue", formData.discountValue.toString());
     formDataObj.append("status", formData.status);
     formDataObj.append("products", JSON.stringify(formData.products));
+    if (formData.bundleType === "volume_discount") {
+      formDataObj.append("tiers", JSON.stringify(formData.tiers));
+    }
     submit(formDataObj, { method: "post" });
   };
 
   return (
-    <div style={{ padding: "32px", background: "#f9fafb", minHeight: "100vh" }}>
-      {/* Header */}
-      <div style={{ marginBottom: "32px", display: "flex", alignItems: "center", gap: "12px" }}>
-        <Link to="/app/bundles" style={{ color: "#16a34a", fontSize: "14px", fontWeight: "500", textDecoration: "none" }}>
-          ← Go Back To Bundles
-        </Link>
-      </div>
-
-      <h1 style={{ margin: "0 0 32px 0", fontSize: "32px", fontWeight: "700", color: "#111827" }}>
-        Edit Bundle
-      </h1>
-
-      {/* Error Message */}
-      {actionData?.error && (
-        <div style={{
-          padding: "12px 16px",
-          marginBottom: "20px",
-          backgroundColor: "#fee2e2",
-          border: "1px solid #fca5a5",
-          borderRadius: "6px",
-          color: "#b91c1c",
+    <div style={{ padding: "0", background: "#f9fafb", minHeight: "100vh" }}>
+      {/* Top Navigation Bar */}
+      <div style={{
+        padding: "16px 32px",
+        background: "#fff",
+        borderBottom: "1px solid #e5e7eb",
+        display: "flex",
+        alignItems: "center",
+        gap: "16px"
+      }}>
+        <Link to="/app/bundles" style={{
           fontSize: "14px",
           fontWeight: "500",
+          color: "#6b7280",
+          textDecoration: "none",
+          display: "flex",
+          alignItems: "center",
+          gap: "6px"
         }}>
-          {actionData.error}
-        </div>
-      )}
+          ← Bundles
+        </Link>
+        <div style={{ width: "1px", height: "24px", background: "#e5e7eb" }}></div>
+        <h1 style={{ margin: "0", fontSize: "20px", fontWeight: "600", color: "#111827" }}>
+          Edit Bundle
+        </h1>
+      </div>
 
-      {/* Two Column Layout */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "32px", marginBottom: "32px" }}>
-        {/* Bundle Details Card */}
-        <div style={{
-          background: "#fff",
-          border: "1px solid #e5e7eb",
-          borderRadius: "8px",
-          padding: "24px",
-        }}>
-          <h2 style={{ margin: "0 0 24px 0", fontSize: "18px", fontWeight: "700", color: "#111827", display: "flex", alignItems: "center", gap: "8px" }}>
-            Bundle Details
-          </h2>
-
-          <div style={{ marginBottom: "20px" }}>
-            <label style={{ display: "block", marginBottom: "8px", fontSize: "14px", fontWeight: "600", color: "#111827" }}>
-              Bundle Title*
-            </label>
-            <input
-              type="text"
-              value={formData.title}
-              onInput={(e: any) => setFormData({ ...formData, title: e.target.value })}
-              style={{
-                width: "100%",
-                padding: "10px 12px",
-                border: "1px solid #e5e7eb",
-                borderRadius: "6px",
-                fontSize: "14px",
-                fontFamily: "inherit",
-                boxSizing: "border-box",
-                background: "#f9fafb",
-              }}
-            />
-            <span style={{ fontSize: "12px", color: "#6b7280", marginTop: "4px", display: "block" }}>
-              Give your bundle a clear name
-            </span>
+      <div style={{ padding: "32px" }}>
+        {/* Error Message */}
+        {actionData?.error && (
+          <div style={{
+            padding: "12px 16px",
+            marginBottom: "24px",
+            backgroundColor: "#fee2e2",
+            border: "1px solid #fca5a5",
+            borderRadius: "8px",
+            color: "#991b1b",
+            fontSize: "14px",
+            fontWeight: "500",
+          }}>
+            {actionData.error}
           </div>
+        )}
 
-          <div style={{ marginBottom: "20px" }}>
-            <label style={{ display: "block", marginBottom: "8px", fontSize: "14px", fontWeight: "600", color: "#111827" }}>
-              Bundle Type*
-            </label>
-            <select
-              value={formData.bundleType}
-              onChange={(e: any) => setFormData({ ...formData, bundleType: e.target.value })}
-              style={{
-                width: "100%",
-                padding: "10px 12px",
-                border: "1px solid #e5e7eb",
-                borderRadius: "6px",
-                fontSize: "14px",
-                fontFamily: "inherit",
-                backgroundColor: "#f9fafb",
-              }}
-            >
-              <option value="bundle-add-to-cart">Classic Pick & Mix</option>
-              <option value="bundle_pdp">Premium Buy All</option>
-              <option value="volume_discount">Volume Discount</option>
-            </select>
-            <span style={{ fontSize: "12px", color: "#6b7280", marginTop: "4px", display: "block" }}>
-              Select which type of bundle this is
-            </span>
-          </div>
+        {/* Two Column Layout */}
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "32px", marginBottom: "32px" }}>
+          {/* Bundle Details Card */}
+          <div style={{
+            background: "#fff",
+            border: "1px solid #e5e7eb",
+            borderRadius: "8px",
+            padding: "24px",
+          }}>
+            <h2 style={{ margin: "0 0 24px 0", fontSize: "18px", fontWeight: "700", color: "#111827", display: "flex", alignItems: "center", gap: "8px" }}>
+              Bundle Details
+            </h2>
 
-          <div>
-            <label style={{ display: "block", marginBottom: "8px", fontSize: "14px", fontWeight: "600", color: "#111827" }}>
-              Description
-            </label>
-            <textarea
-              value={formData.description}
-              onInput={(e: any) => setFormData({ ...formData, description: e.target.value })}
-              rows={5}
-              style={{
-                width: "100%",
-                padding: "10px 12px",
-                border: "1px solid #e5e7eb",
-                borderRadius: "6px",
-                fontSize: "14px",
-                fontFamily: "inherit",
-                boxSizing: "border-box",
-                resize: "vertical",
-                background: "#f9fafb",
-              }}
-            />
-            <span style={{ fontSize: "12px", color: "#6b7280", marginTop: "4px", display: "block" }}>
-              Help customers understand the bundle value (optional)
-            </span>
-          </div>
-        </div>
-
-        {/* Pricing & Discount Card */}
-        <div style={{
-          background: "#fff",
-          border: "1px solid #e5e7eb",
-          borderRadius: "8px",
-          padding: "24px",
-        }}>
-          <h2 style={{ margin: "0 0 24px 0", fontSize: "18px", fontWeight: "700", color: "#111827", display: "flex", alignItems: "center", gap: "8px" }}>
-            Pricing & Discount
-          </h2>
-
-          <div style={{ marginBottom: "20px" }}>
-            <label style={{ display: "block", marginBottom: "8px", fontSize: "14px", fontWeight: "600", color: "#111827" }}>
-              Discount Type
-            </label>
-            <select
-              value={formData.discountType}
-              onChange={(e: any) => setFormData({ ...formData, discountType: e.target.value })}
-              style={{
-                width: "100%",
-                padding: "10px 12px",
-                border: "1px solid #e5e7eb",
-                borderRadius: "6px",
-                fontSize: "14px",
-                fontFamily: "inherit",
-                backgroundColor: "#f9fafb",
-              }}
-            >
-              <option value="percentage">Percentage off (%)</option>
-              <option value="fixed">Fixed Amount Off ($)</option>
-              <option value="none">No Discount</option>
-            </select>
-            <span style={{ fontSize: "12px", color: "#6b7280", marginTop: "4px", display: "block" }}>
-              Choose how customers save with this bundle
-            </span>
-          </div>
-
-          {formData.discountType !== "none" && (
-            <div>
+            <div style={{ marginBottom: "20px" }}>
               <label style={{ display: "block", marginBottom: "8px", fontSize: "14px", fontWeight: "600", color: "#111827" }}>
-                {formData.discountType === "percentage" ? "Discount Percentage(%)" : "Discount Amount ($)"}
+                Bundle Title*
               </label>
               <input
-                type="number"
-                value={formData.discountValue.toString()}
-                onInput={(e: any) => setFormData({ ...formData, discountValue: parseFloat(e.target.value) || 0 })}
-                min={0}
+                type="text"
+                value={formData.title}
+                onInput={(e: any) => setFormData({ ...formData, title: e.target.value })}
                 style={{
                   width: "100%",
                   padding: "10px 12px",
@@ -352,112 +274,324 @@ export default function EditBundle() {
                 }}
               />
               <span style={{ fontSize: "12px", color: "#6b7280", marginTop: "4px", display: "block" }}>
-                {formData.discountType === "percentage" ? "Example: Enter 20 for 20% off" : "Example: Enter 15 for $15 off"}
+                Give your bundle a clear name
               </span>
             </div>
-          )}
 
-          <div style={{ marginTop: "20px" }}>
-            <label style={{ display: "block", marginBottom: "8px", fontSize: "14px", fontWeight: "600", color: "#111827" }}>
-              Status
-            </label>
-            <select
-              value={formData.status}
-              onChange={(e: any) => setFormData({ ...formData, status: e.target.value })}
-              style={{
-                width: "100%",
-                padding: "10px 12px",
-                border: "1px solid #e5e7eb",
-                borderRadius: "6px",
-                fontSize: "14px",
-                fontFamily: "inherit",
-                backgroundColor: "#f9fafb",
-              }}
-            >
-              <option value="draft">Draft</option>
-              <option value="active">Active</option>
-              <option value="archived">Archived</option>
-            </select>
-            <span style={{ fontSize: "12px", color: "#6b7280", marginTop: "4px", display: "block" }}>
-              Choose bundle visibility status
-            </span>
+            <div style={{ marginBottom: "20px" }}>
+              <label style={{ display: "block", marginBottom: "8px", fontSize: "14px", fontWeight: "600", color: "#111827" }}>
+                Bundle Type*
+              </label>
+              <select
+                value={formData.bundleType}
+                onChange={(e: any) => setFormData({ ...formData, bundleType: e.target.value })}
+                style={{
+                  width: "100%",
+                  padding: "10px 12px",
+                  border: "1px solid #e5e7eb",
+                  borderRadius: "6px",
+                  fontSize: "14px",
+                  fontFamily: "inherit",
+                  backgroundColor: "#f9fafb",
+                }}
+              >
+                <option value="bundle-add-to-cart">Classic Pick & Mix</option>
+                <option value="bundle_pdp">Premium Buy All</option>
+                <option value="volume_discount">Volume Discount</option>
+              </select>
+              <span style={{ fontSize: "12px", color: "#6b7280", marginTop: "4px", display: "block" }}>
+                Select which type of bundle this is
+              </span>
+            </div>
+
+            <div>
+              <label style={{ display: "block", marginBottom: "8px", fontSize: "14px", fontWeight: "600", color: "#111827" }}>
+                Description
+              </label>
+              <textarea
+                value={formData.description}
+                onInput={(e: any) => setFormData({ ...formData, description: e.target.value })}
+                rows={5}
+                style={{
+                  width: "100%",
+                  padding: "10px 12px",
+                  border: "1px solid #e5e7eb",
+                  borderRadius: "6px",
+                  fontSize: "14px",
+                  fontFamily: "inherit",
+                  boxSizing: "border-box",
+                  resize: "vertical",
+                  background: "#f9fafb",
+                }}
+              />
+              <span style={{ fontSize: "12px", color: "#6b7280", marginTop: "4px", display: "block" }}>
+                Help customers understand the bundle value (optional)
+              </span>
+            </div>
           </div>
+
+          {/* Pricing & Discount Card - Different for Volume Discount */}
+          {formData.bundleType === "volume_discount" ? (
+            <div style={{
+              background: "#fff",
+              border: "1px solid #e5e7eb",
+              borderRadius: "8px",
+              padding: "24px",
+            }}>
+              <h2 style={{ margin: "0 0 24px 0", fontSize: "18px", fontWeight: "700", color: "#111827", display: "flex", alignItems: "center", gap: "8px" }}>
+                Pricing Information
+              </h2>
+
+              <div style={{
+                padding: "16px",
+                backgroundColor: "#f0fdf4",
+                border: "1px solid #bbf7d0",
+                borderRadius: "6px",
+                marginBottom: "20px"
+              }}>
+                <p style={{ margin: "0", fontSize: "14px", color: "#166534", fontWeight: "500" }}>
+                  ℹ️ Volume Discount bundles use tier-based pricing (configured in storefront).
+                </p>
+                <p style={{ margin: "8px 0 0 0", fontSize: "13px", color: "#15803d" }}>
+                  Edit tiers in the settings for branding configuration.
+                </p>
+              </div>
+
+              <div style={{ marginTop: "20px" }}>
+                <label style={{ display: "block", marginBottom: "8px", fontSize: "14px", fontWeight: "600", color: "#111827" }}>
+                  Status
+                </label>
+                <select
+                  value={formData.status}
+                  onChange={(e: any) => setFormData({ ...formData, status: e.target.value })}
+                  style={{
+                    width: "100%",
+                    padding: "10px 12px",
+                    border: "1px solid #e5e7eb",
+                    borderRadius: "6px",
+                    fontSize: "14px",
+                    fontFamily: "inherit",
+                    backgroundColor: "#f9fafb",
+                  }}
+                >
+                  <option value="draft">Draft</option>
+                  <option value="active">Active</option>
+                  <option value="archived">Archived</option>
+                </select>
+                <span style={{ fontSize: "12px", color: "#6b7280", marginTop: "4px", display: "block" }}>
+                  Choose bundle visibility status
+                </span>
+              </div>
+            </div>
+          ) : (
+            <div style={{
+              background: "#fff",
+              border: "1px solid #e5e7eb",
+              borderRadius: "8px",
+              padding: "24px",
+            }}>
+              <h2 style={{ margin: "0 0 24px 0", fontSize: "18px", fontWeight: "700", color: "#111827", display: "flex", alignItems: "center", gap: "8px" }}>
+                Pricing & Discount
+              </h2>
+
+              <div style={{ marginBottom: "20px" }}>
+                <label style={{ display: "block", marginBottom: "8px", fontSize: "14px", fontWeight: "600", color: "#111827" }}>
+                  Discount Type
+                </label>
+                <select
+                  value={formData.discountType}
+                  onChange={(e: any) => setFormData({ ...formData, discountType: e.target.value })}
+                  style={{
+                    width: "100%",
+                    padding: "10px 12px",
+                    border: "1px solid #e5e7eb",
+                    borderRadius: "6px",
+                    fontSize: "14px",
+                    fontFamily: "inherit",
+                    backgroundColor: "#f9fafb",
+                  }}
+                >
+                  <option value="percentage">Percentage off (%)</option>
+                  <option value="fixed">Fixed Amount Off ($)</option>
+                  <option value="none">No Discount</option>
+                </select>
+                <span style={{ fontSize: "12px", color: "#6b7280", marginTop: "4px", display: "block" }}>
+                  Choose how customers save with this bundle
+                </span>
+              </div>
+
+              {formData.discountType !== "none" && (
+                <div>
+                  <label style={{ display: "block", marginBottom: "8px", fontSize: "14px", fontWeight: "600", color: "#111827" }}>
+                    {formData.discountType === "percentage" ? "Discount Percentage(%)" : "Discount Amount ($)"}
+                  </label>
+                  <input
+                    type="number"
+                    value={formData.discountValue.toString()}
+                    onInput={(e: any) => setFormData({ ...formData, discountValue: parseFloat(e.target.value) || 0 })}
+                    min={0}
+                    style={{
+                      width: "100%",
+                      padding: "10px 12px",
+                      border: "1px solid #e5e7eb",
+                      borderRadius: "6px",
+                      fontSize: "14px",
+                      fontFamily: "inherit",
+                      boxSizing: "border-box",
+                      background: "#f9fafb",
+                    }}
+                  />
+                  <span style={{ fontSize: "12px", color: "#6b7280", marginTop: "4px", display: "block" }}>
+                    {formData.discountType === "percentage" ? "Example: Enter 20 for 20% off" : "Example: Enter 15 for $15 off"}
+                  </span>
+                </div>
+              )}
+
+              <div style={{ marginTop: "20px" }}>
+                <label style={{ display: "block", marginBottom: "8px", fontSize: "14px", fontWeight: "600", color: "#111827" }}>
+                  Status
+                </label>
+                <select
+                  value={formData.status}
+                  onChange={(e: any) => setFormData({ ...formData, status: e.target.value })}
+                  style={{
+                    width: "100%",
+                    padding: "10px 12px",
+                    border: "1px solid #e5e7eb",
+                    borderRadius: "6px",
+                    fontSize: "14px",
+                    fontFamily: "inherit",
+                    backgroundColor: "#f9fafb",
+                  }}
+                >
+                  <option value="draft">Draft</option>
+                  <option value="active">Active</option>
+                  <option value="archived">Archived</option>
+                </select>
+                <span style={{ fontSize: "12px", color: "#6b7280", marginTop: "4px", display: "block" }}>
+                  Choose bundle visibility status
+                </span>
+              </div>
+            </div>
+          )}
         </div>
-      </div>
 
-      {/* Products Card - Full Width */}
-      <div style={{
-        background: "#fff",
-        border: "1px solid #e5e7eb",
-        borderRadius: "8px",
-        padding: "24px",
-        marginBottom: "32px",
-      }}>
-        <h2 style={{ margin: "0 0 24px 0", fontSize: "18px", fontWeight: "700", color: "#111827", display: "flex", alignItems: "center", gap: "8px" }}>
-          Bundle Products
-        </h2>
-        <ProductSelector
-          selectedProducts={formData.products}
-          onChange={(products) => setFormData({ ...formData, products })}
-        />
-      </div>
-
-      {/* Action Buttons */}
-      <div style={{
-        display: "flex",
-        gap: "12px",
-      }}>
-        <button
-          type="button"
-          onClick={() => handleSubmit("update")}
-          style={{
-            flex: 1,
-            padding: "12px 16px",
-            backgroundColor: "#3f3f3f",
-            color: "white",
-            border: "none",
-            borderRadius: "6px",
-            fontSize: "14px",
-            fontWeight: "600",
-            cursor: "pointer",
-            transition: "background-color 0.2s",
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = "#2a2a2a";
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = "#3f3f3f";
-          }}
-        >
-          Update Bundle
-        </button>
-
-        <button
-          type="button"
-          onClick={() => handleSubmit("delete")}
-          style={{
-            flex: 1,
-            padding: "12px 16px",
-            backgroundColor: "#ffffff",
-            color: "#dc2626",
+        {/* Volume Discount Tiers Section */}
+        {formData.bundleType === "volume_discount" && formData.tiers.length > 0 && (
+          <div style={{
+            background: "#fff",
             border: "1px solid #e5e7eb",
-            borderRadius: "6px",
-            fontSize: "14px",
-            fontWeight: "600",
-            cursor: "pointer",
-            transition: "all 0.2s",
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = "#fee2e2";
-            e.currentTarget.style.borderColor = "#fca5a5";
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = "#ffffff";
-            e.currentTarget.style.borderColor = "#e5e7eb";
-          }}
-        >
-          Delete Bundle
-        </button>
+            borderRadius: "8px",
+            padding: "24px",
+            marginBottom: "32px",
+          }}>
+            <h2 style={{ margin: "0 0 24px 0", fontSize: "18px", fontWeight: "700", color: "#111827" }}>
+              Discount Tiers
+            </h2>
+            <div style={{ display: "grid", gap: "12px" }}>
+              {formData.tiers.map((tier, idx) => (
+                <div key={idx} style={{
+                  padding: "12px 16px",
+                  background: "#f9fafb",
+                  border: "1px solid #e5e7eb",
+                  borderRadius: "6px",
+                  display: "grid",
+                  gridTemplateColumns: "auto 1fr auto",
+                  gap: "16px",
+                  alignItems: "center"
+                }}>
+                  <div style={{ fontWeight: "600", color: "#111827" }}>
+                    Tier {idx + 1}
+                  </div>
+                  <div style={{ fontSize: "14px", color: "#6b7280" }}>
+                    {tier.qty}+ items → {tier.discountPct}% off
+                  </div>
+                  <span style={{ fontSize: "12px", color: "#10b981", fontWeight: "600" }}>
+                    ✓ Configured
+                  </span>
+                </div>
+              ))}
+            </div>
+            <p style={{ margin: "16px 0 0 0", fontSize: "12px", color: "#6b7280" }}>
+              Edit tiers in the branding settings
+            </p>
+          </div>
+        )}
+
+        {/* Products Card - Full Width */}
+        <div style={{
+          background: "#fff",
+          border: "1px solid #e5e7eb",
+          borderRadius: "8px",
+          padding: "24px",
+          marginBottom: "32px",
+        }}>
+          <h2 style={{ margin: "0 0 24px 0", fontSize: "18px", fontWeight: "700", color: "#111827", display: "flex", alignItems: "center", gap: "8px" }}>
+            Bundle Products
+          </h2>
+          <ProductSelector
+            selectedProducts={formData.products}
+            onChange={(products) => setFormData({ ...formData, products })}
+          />
+        </div>
+
+        {/* Action Buttons */}
+        <div style={{
+          display: "flex",
+          gap: "12px",
+        }}>
+          <button
+            type="button"
+            onClick={() => handleSubmit("update")}
+            style={{
+              flex: 1,
+              padding: "12px 16px",
+              backgroundColor: "#047857",
+              color: "white",
+              border: "none",
+              borderRadius: "6px",
+              fontSize: "14px",
+              fontWeight: "600",
+              cursor: "pointer",
+              transition: "background-color 0.2s",
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = "#065f46";
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = "#047857";
+            }}
+          >
+            Update Bundle
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleSubmit("delete")}
+            style={{
+              flex: 1,
+              padding: "12px 16px",
+              backgroundColor: "#ffffff",
+              color: "#dc2626",
+              border: "1px solid #e5e7eb",
+              borderRadius: "6px",
+              fontSize: "14px",
+              fontWeight: "600",
+              cursor: "pointer",
+              transition: "all 0.2s",
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = "#fee2e2";
+              e.currentTarget.style.borderColor = "#fca5a5";
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = "#ffffff";
+              e.currentTarget.style.borderColor = "#e5e7eb";
+            }}
+          >
+            Delete Bundle
+          </button>
+        </div>
       </div>
     </div>
   );

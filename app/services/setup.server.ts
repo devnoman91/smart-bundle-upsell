@@ -1,4 +1,5 @@
 import { adminGraphQL } from "../graphql/admin.server";
+import { ensureCartTransformEnabled } from "../utils/cart-transform.server";
 import {
   CHECK_BUNDLE_DEFINITION,
   CREATE_BUNDLE_DEFINITION,
@@ -152,28 +153,28 @@ export async function migrateBrandingDefinitions(request: Request, admin?: any):
       mutation: CREATE_BRANDING_VOLUME_DEFINITION,
       expectedFields: 22
     },
-    { 
-      type: "shopify_app_bundlesales_branding_pdp", 
+    {
+      type: "shopify_app_bundlesales_branding_pdp",
       mutation: CREATE_BRANDING_PDP_DEFINITION,
-      expectedFields: 6
+      expectedFields: 3
     }
   ];
 
   for (const item of types) {
     try {
-      const check = await adminGraphQL(request, `query { 
-        metaobjectDefinitionByType(type: "${item.type}") { 
-          id 
+      const check = await adminGraphQL(request, `query {
+        metaobjectDefinitionByType(type: "${item.type}") {
+          id
           fieldDefinitions { key }
-        } 
+        }
       }`, {}, admin);
-      
+
       const definition = check.metaobjectDefinitionByType;
-      
+
       if (definition) {
         const currentFields = definition.fieldDefinitions.length;
         console.log(`Branding ${item.type}: found with ${currentFields} fields (expected ${item.expectedFields})`);
-        if (currentFields < item.expectedFields) {
+        if (currentFields !== item.expectedFields) {
           console.log(`Branding ${item.type}: migrating from ${currentFields} to ${item.expectedFields} fields`);
 
           // Delete old
@@ -205,5 +206,17 @@ export async function migrateBrandingDefinitions(request: Request, admin?: any):
     } catch (e) {
       console.error(`Error migrating branding for ${item.type}:`, e);
     }
+  }
+}
+
+/**
+ * Ensure cart transform is enabled for the store.
+ * Automatically called on first app run.
+ */
+export async function ensureAppSetup(admin: any): Promise<void> {
+  try {
+    await ensureCartTransformEnabled(admin);
+  } catch (error) {
+    console.error("[Setup] Error ensuring cart transform:", error);
   }
 }

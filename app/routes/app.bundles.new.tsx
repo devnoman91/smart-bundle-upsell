@@ -15,7 +15,7 @@ import { boundary } from "@shopify/shopify-app-react-router/server";
 import { useToast } from "../hooks/useToast";
 
 const bundleTypeNames: Record<string, string> = {
-  "bundle-add-to-cart": "Classic Pick & Mix",
+  "classic": "Classic Pick & Mix",
   "bundle_pdp": "Premium Buy All",
   "volume_discount": "Volume Discount",
 };
@@ -27,7 +27,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     // await requireActiveSubscription(request);
 
     const url = new URL(request.url);
-    const selectedType = url.searchParams.get("type") || "bundle-add-to-cart";
+    const selectedType = url.searchParams.get("type") || "classic";
     return { selectedType };
   } catch (error) {
     console.error("[BUNDLE NEW LOADER] Auth failed:", error);
@@ -130,7 +130,7 @@ export default function NewBundle() {
   const submit = useSubmit();
 
   // Map query param type (with dashes) to schema type (with underscores)
-  const selectedTypeFromLoader = (loaderData?.selectedType || "bundle-add-to-cart").replace(/-/g, "_") as any;
+  const selectedTypeFromLoader = (loaderData?.selectedType || "classic").replace(/-/g, "_") as any;
 
   const [currentTierIdx, setCurrentTierIdx] = useState(0);
   const [showTierEditor, setShowTierEditor] = useState(false);
@@ -163,77 +163,92 @@ export default function NewBundle() {
   };
 
   return (
-    <div style={{ padding: "32px",  minHeight: "100vh", backgroundColor: "#f9fafb" }}>
-      {/* Header */}
-      <div style={{ marginBottom: "32px", display: "flex", alignItems: "center", gap: "15px"  }}>
-        <Link to="/app/bundles" style={{ color: "#111827", fontSize: "14px", fontWeight: "500", textDecoration: "none" }}>
-          ← Go Back To Bundles
-        </Link>
-          <h1 style={{  fontSize: "32px", fontWeight: "700", color: "#111827" }}>
-        Create New Bundle
-      </h1>
-      </div>
-
-
-
-      {/* Error Message */}
-      {actionData?.error && (
-        <div style={{
-          padding: "12px 16px",
-          marginBottom: "20px",
-          backgroundColor: "#fef2f2",
-          border: "1px solid #d1d5db",
-          borderRadius: "6px",
-          color: "#7f1d1d",
+    <div style={{ padding: "0", background: "#f9fafb", minHeight: "100vh" }}>
+      {/* Top Navigation Bar */}
+      <div style={{
+        padding: "16px 32px",
+        background: "#fff",
+        borderBottom: "1px solid #e5e7eb",
+        display: "flex",
+        alignItems: "center",
+        gap: "16px"
+      }}>
+        <Link to="/app/bundles" style={{
           fontSize: "14px",
           fontWeight: "500",
+          color: "#6b7280",
+          textDecoration: "none",
+          display: "flex",
+          alignItems: "center",
+          gap: "6px"
         }}>
-          {actionData.error}
-        </div>
-      )}
-
-      {/* Two Column Layout: Content + Summary */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 320px", gap: "32px" }}>
-
-        {/* LEFT COLUMN: Form Content */}
-        <div>
-
-      {/* Bundle Type Selector */}
-      <div style={{
-        marginBottom: "32px",
-        padding: "20px",
-        border: "1px solid #d1d5db",
-        borderRadius: "8px",
-        backgroundColor: "#f9fafb",
-      }}>
-        <label style={{ display: "block", marginBottom: "12px", fontSize: "14px", fontWeight: "600", color: "#111827" }}>
-          Bundle Type*
-        </label>
-        <select
-          value={formData.bundleType}
-          onChange={(e: any) => {
-            setFormData({ ...formData, bundleType: e.target.value });
-          }}
-          style={{
-            width: "100%",
-            padding: "10px 12px",
-            border: "1px solid #d1d5db",
-            borderRadius: "6px",
-            fontSize: "14px",
-            fontFamily: "inherit",
-            backgroundColor: "#ffffff",
-            color: "#111827",
-            cursor: "pointer",
-          }}
-        >
-          {Object.entries(bundleTypeNames).map(([key, name]) => (
-            <option key={key} value={key}>{name}</option>
-          ))}
-        </select>
-        <span style={{ fontSize: "12px", color: "#6b7280", marginTop: "8px", display: "block" }}>
-          Choose the bundle type that works best for your products
-        </span>
+          ← Bundles
+        </Link>
+        <div style={{ width: "1px", height: "24px", background: "#e5e7eb" }}></div>
+        <h1 style={{ margin: "0", fontSize: "20px", fontWeight: "600", color: "#111827" }}>
+          Create New Bundle
+        </h1>
       </div>
+
+      <div style={{ padding: "32px" }}>
+        {/* Error Message */}
+        {actionData?.error && (
+          <div style={{
+            padding: "12px 16px",
+            marginBottom: "24px",
+            backgroundColor: "#fee2e2",
+            border: "1px solid #fca5a5",
+            borderRadius: "8px",
+            color: "#991b1b",
+            fontSize: "14px",
+            fontWeight: "500",
+          }}>
+            {actionData.error}
+          </div>
+        )}
+
+        {/* Two Column Layout: Content + Summary */}
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 320px", gap: "32px" }}>
+
+          {/* LEFT COLUMN: Form Content */}
+          <div>
+
+        {/* Bundle Type Selector */}
+        <div style={{
+          marginBottom: "32px",
+          padding: "20px",
+          border: "1px solid #e5e7eb",
+          borderRadius: "8px",
+          backgroundColor: "#fff",
+        }}>
+          <label style={{ display: "block", marginBottom: "12px", fontSize: "14px", fontWeight: "600", color: "#111827" }}>
+            Bundle Type*
+          </label>
+          <select
+            value={formData.bundleType}
+            onChange={(e: any) => {
+              setFormData({ ...formData, bundleType: e.target.value });
+            }}
+            style={{
+              width: "100%",
+              padding: "10px 12px",
+              border: "1px solid #e5e7eb",
+              borderRadius: "6px",
+              fontSize: "14px",
+              fontFamily: "inherit",
+              backgroundColor: "#f9fafb",
+              color: "#111827",
+              cursor: "pointer",
+            }}
+          >
+            {Object.entries(bundleTypeNames).map(([key, name]) => (
+              <option key={key} value={key}>{name}</option>
+            ))}
+          </select>
+          <span style={{ fontSize: "12px", color: "#6b7280", marginTop: "8px", display: "block" }}>
+            Choose the bundle type that works best for your products
+          </span>
+        </div>
 
       {/* Status Selector */}
       <div style={{
@@ -787,69 +802,70 @@ export default function NewBundle() {
         </div>
       </div>
 
-      {/* Action Buttons */}
-      <div style={{
-        display: "flex",
-        gap: "12px",
-        marginTop: "32px",
-      }}>
-        <button
-          type="button"
-          onClick={() => handleSubmit("publish")}
-          disabled={!formData.title || formData.products.length === 0}
-          style={{
-            flex: 1,
-            padding: "12px 16px",
-            backgroundColor: !formData.title || formData.products.length === 0 ? "#d1d5db" : "#3f3f3f",
-            color: "white",
-            border: "none",
-            borderRadius: "6px",
-            fontSize: "14px",
-            fontWeight: "600",
-            cursor: !formData.title || formData.products.length === 0 ? "not-allowed" : "pointer",
-            transition: "background-color 0.2s",
-          }}
-          onMouseEnter={(e) => {
-            if (!formData.title || formData.products.length === 0) return;
-            e.currentTarget.style.backgroundColor = "#2a2a2a";
-          }}
-          onMouseLeave={(e) => {
-            if (!formData.title || formData.products.length === 0) return;
-            e.currentTarget.style.backgroundColor = "#3f3f3f";
-          }}
-        >
-          🚀 Publish Bundle
-        </button>
+        {/* Action Buttons */}
+        <div style={{
+          display: "flex",
+          gap: "12px",
+          marginTop: "32px",
+        }}>
+          <button
+            type="button"
+            onClick={() => handleSubmit("publish")}
+            disabled={!formData.title || formData.products.length === 0}
+            style={{
+              flex: 1,
+              padding: "12px 16px",
+              backgroundColor: !formData.title || formData.products.length === 0 ? "#d1d5db" : "#047857",
+              color: "white",
+              border: "none",
+              borderRadius: "6px",
+              fontSize: "14px",
+              fontWeight: "600",
+              cursor: !formData.title || formData.products.length === 0 ? "not-allowed" : "pointer",
+              transition: "background-color 0.2s",
+            }}
+            onMouseEnter={(e) => {
+              if (!formData.title || formData.products.length === 0) return;
+              e.currentTarget.style.backgroundColor = "#065f46";
+            }}
+            onMouseLeave={(e) => {
+              if (!formData.title || formData.products.length === 0) return;
+              e.currentTarget.style.backgroundColor = "#047857";
+            }}
+          >
+            Publish Bundle
+          </button>
 
-        <button
-          type="button"
-          onClick={() => handleSubmit("save_draft")}
-          disabled={!formData.title}
-          style={{
-            flex: 1,
-            padding: "12px 16px",
-            backgroundColor: "#ffffff",
-            color: !formData.title ? "#9ca3af" : "#111827",
-            border: "1px solid #e5e7eb",
-            borderRadius: "6px",
-            fontSize: "14px",
-            fontWeight: "600",
-            cursor: !formData.title ? "not-allowed" : "pointer",
-            transition: "all 0.2s",
-          }}
-          onMouseEnter={(e) => {
-            if (!formData.title) return;
-            e.currentTarget.style.backgroundColor = "#f3f4f6";
-            e.currentTarget.style.borderColor = "#d1d5db";
-          }}
-          onMouseLeave={(e) => {
-            if (!formData.title) return;
-            e.currentTarget.style.backgroundColor = "#ffffff";
-            e.currentTarget.style.borderColor = "#e5e7eb";
-          }}
-        >
-          💾 Save as Draft
-        </button>
+          <button
+            type="button"
+            onClick={() => handleSubmit("save_draft")}
+            disabled={!formData.title}
+            style={{
+              flex: 1,
+              padding: "12px 16px",
+              backgroundColor: "#ffffff",
+              color: !formData.title ? "#9ca3af" : "#111827",
+              border: "1px solid #e5e7eb",
+              borderRadius: "6px",
+              fontSize: "14px",
+              fontWeight: "600",
+              cursor: !formData.title ? "not-allowed" : "pointer",
+              transition: "all 0.2s",
+            }}
+            onMouseEnter={(e) => {
+              if (!formData.title) return;
+              e.currentTarget.style.backgroundColor = "#f3f4f6";
+              e.currentTarget.style.borderColor = "#d1d5db";
+            }}
+            onMouseLeave={(e) => {
+              if (!formData.title) return;
+              e.currentTarget.style.backgroundColor = "#ffffff";
+              e.currentTarget.style.borderColor = "#e5e7eb";
+            }}
+          >
+            Save as Draft
+          </button>
+        </div>
       </div>
     </div>
   );

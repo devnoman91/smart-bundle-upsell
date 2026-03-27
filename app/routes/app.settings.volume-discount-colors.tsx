@@ -11,6 +11,57 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   const brandingService = new BrandingService(request, admin);
   const branding = await brandingService.getBranding("volume");
 
+  // Fetch actual bundle tiers from API for preview
+  let bundleTiers: any[] = [];
+  try {
+    const bundlesResponse = await fetch("https://admin.shopify.com/api/2024-01/graphql.json", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Shopify-Access-Token": session?.accessToken || "",
+      },
+      body: JSON.stringify({
+        query: `query { metaobjects(type: "bundle", first: 100) { edges { node { id fields { key value } } } } }`,
+      }),
+    });
+    const bundlesData = await bundlesResponse.json();
+
+    // Get first volume_discount bundle's tiers
+    if (bundlesData.data?.metaobjects?.edges) {
+      for (const edge of bundlesData.data.metaobjects.edges) {
+        const fields = edge.node.fields;
+        const bundleType = fields.find((f: any) => f.key === "bundleType")?.value;
+        const configStr = fields.find((f: any) => f.key === "configuration")?.value;
+
+        if (bundleType === "volume_discount" && configStr) {
+          try {
+            const config = JSON.parse(configStr);
+            if (config.tiers && Array.isArray(config.tiers)) {
+              bundleTiers = config.tiers.map((t: any, idx: number) => ({
+                qty: t.qty,
+                label: `Buy ${t.qty}+`,
+                discount: t.discountPct.toString(),
+                popular: idx === Math.floor(config.tiers.length / 2),
+              }));
+              break;
+            }
+          } catch (e) {
+            console.error("Failed to parse tiers:", e);
+          }
+        }
+      }
+    }
+  } catch (error) {
+    console.error("Failed to fetch bundles:", error);
+  }
+
+  // Fallback to branding tiers if no bundle tiers found
+  const defaultTiers = [
+    { qty: 2, label: "Buy 2+", discount: "10" },
+    { qty: 3, label: "Buy 3+", discount: "15" },
+    { qty: 5, label: "Buy 5+", discount: "20" },
+  ];
+
   return {
     branding: branding?.fields || {
       bundle_name: "Volume discount",
@@ -35,7 +86,8 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
       title_font_size: "18",
       discount_font_size: "28",
       selected_tier: "1",
-    }
+    },
+    bundleTiers: bundleTiers.length > 0 ? bundleTiers : defaultTiers,
   };
 };
 
@@ -80,7 +132,8 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 };
 
 export default function VolumeBranding() {
-  const { branding } = useLoaderData<typeof loader>();
+  const loaderData = useLoaderData<typeof loader>();
+  const { branding, bundleTiers } = loaderData;
   const actionData = useActionData<typeof action>();
   const { showSuccess, showError } = useToast();
   const [formState, setFormState] = useState(branding);
@@ -323,11 +376,7 @@ export default function VolumeBranding() {
               }} />
               <div style={{border:`5px solid ${formState.main_bg_color || "#0f8144"}`,borderRadius:"20px",padding:"20px",background:"#fff", position: "relative", zIndex: "2",}}>
 
-                {[
-                  { label: formState.tier1_label || "Buy 2+", discount: formState.tier1_discount || "10", price: formState.tier1_price || "2", popular: false },
-                  { label: formState.tier2_label || "Buy 3+", discount: formState.tier2_discount || "15", price: formState.tier2_price || "3", popular: true },
-                  { label: formState.tier3_label || "Buy 5+", discount: formState.tier3_discount || "20", price: formState.tier3_price || "5", popular: false }
-                ].map((tier,i)=>(
+                {(bundleTiers || []).map((tier,i)=>(
                   <div key={i} onClick={() => setSelectedTier(i)} style={{
                     display:"grid",
                     gridTemplateColumns: "auto 1fr auto auto auto",

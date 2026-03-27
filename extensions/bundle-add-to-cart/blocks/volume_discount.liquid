@@ -366,47 +366,54 @@
         console.log('[Volume Discount] Bundle loaded:', bundle.title);
         console.log('[Volume Discount] Bundle configuration:', bundle.configuration);
 
-        // Use tiers from branding if available, otherwise use bundle configuration or defaults
-        let tiers = [
-          { qty: 2, label: 'Buy 2+', discountPct: 10, popular: false },
-          { qty: 3, label: 'Buy 3+', discountPct: 15, popular: true },
-          { qty: 5, label: 'Buy 5+', discountPct: 20, popular: false },
-        ];
+        // Determine tiers priority: configuration > branding > defaults
+        let tiers = [];
 
-        // Use branding tier data if available
-        if (branding) {
+        // Priority 1: Use configuration tiers from metaobject
+        if (bundle.configuration?.tiers && Array.isArray(bundle.configuration.tiers) && bundle.configuration.tiers.length > 0) {
+          console.log('[Volume Discount] Using tiers from bundle configuration:', bundle.configuration.tiers);
+          tiers = bundle.configuration.tiers.map((t, idx) => ({
+            qty: t.qty,
+            label: `Buy ${t.qty}+`,
+            discountPct: t.discountPct,
+            popular: idx === Math.floor(bundle.configuration.tiers.length / 2), // Mark middle tier as popular
+          }));
+        }
+        // Priority 2: Use branding tier data if no configuration tiers
+        else if (branding && (branding.tier1_discount || branding.tier2_discount)) {
+          console.log('[Volume Discount] Using tiers from branding');
           tiers = [
             {
               qty: 2,
               label: branding.tier1_label || 'Buy 2+',
               discountPct: parseInt(branding.tier1_discount || '10'),
-              price: branding.tier1_price || '2',
               popular: false,
             },
             {
               qty: 3,
               label: branding.tier2_label || 'Buy 3+',
               discountPct: parseInt(branding.tier2_discount || '15'),
-              price: branding.tier2_price || '3',
               popular: true,
             },
-            {
+          ];
+          // Add third tier if branding has it
+          if (branding.tier3_discount) {
+            tiers.push({
               qty: 5,
               label: branding.tier3_label || 'Buy 5+',
               discountPct: parseInt(branding.tier3_discount || '20'),
-              price: branding.tier3_price || '5',
               popular: false,
-            },
+            });
+          }
+        }
+        // Priority 3: Use hardcoded defaults as fallback
+        else {
+          console.log('[Volume Discount] Using default tiers');
+          tiers = [
+            { qty: 2, label: 'Buy 2+', discountPct: 10, popular: false },
+            { qty: 3, label: 'Buy 3+', discountPct: 15, popular: true },
+            { qty: 5, label: 'Buy 5+', discountPct: 20, popular: false },
           ];
-          console.log('[Volume Discount] Using tiers from branding:', tiers);
-        } else if (bundle.configuration?.tiers && Array.isArray(bundle.configuration.tiers)) {
-          console.log('[Volume Discount] Using tiers from configuration:', bundle.configuration.tiers);
-          tiers = bundle.configuration.tiers.map((t, idx) => ({
-            qty: t.qty,
-            label: `Buy ${t.qty}+`,
-            discountPct: t.discountPct,
-            popular: idx === 1,
-          }));
         }
 
         // Calculate product total price (assume first product in bundle)
@@ -546,18 +553,10 @@
           btn.textContent = 'Added! ✓';
           btn.disabled = false;
 
-          // Dispatch event for App Embed to handle cart drawer refresh
-          document.dispatchEvent(new CustomEvent('bundle:added_to_cart', {
-            detail: {
-              bundleTitle: bundleTitle,
-              cart: data
-            }
-          }));
-
-          // Reset button after a few seconds
+          // Redirect to cart page
           setTimeout(() => {
-            btn.textContent = 'Add To Cart';
-          }, 2000);
+            window.location.href = '/cart';
+          }, 500);
         })
         .catch((err) => {
           console.error('[Volume Discount] Cart error:', err);
