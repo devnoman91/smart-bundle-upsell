@@ -136,10 +136,10 @@ export default function Help() {
       <section style={{ marginBottom: "40px" }}>
         <h2 style={{ fontSize: "24px", marginTop: "30px", marginBottom: "15px" }}>Legal</h2>
         <p style={{ marginBottom: "12px" }}>
-          <a href="/privacy" style={{ color: "#2563eb", textDecoration: "none" }}>Privacy Policy</a> — Learn how we protect your data
+          <a href="/app/privacy" style={{ color: "#2563eb", textDecoration: "none" }}>Privacy Policy</a> — Learn how we protect your data
         </p>
         <p style={{ marginBottom: "0" }}>
-          <a href="/terms" style={{ color: "#2563eb", textDecoration: "none" }}>Terms of Service</a> — Read our terms and conditions
+          <a href="/app/terms" style={{ color: "#2563eb", textDecoration: "none" }}>Terms of Service</a> — Read our terms and conditions
         </p>
       </section>
 
