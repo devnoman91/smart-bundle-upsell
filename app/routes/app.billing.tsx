@@ -57,6 +57,33 @@ export default function Billing() {
   const { showSuccess, showError } = useToast();
   const [expandedFaq, setExpandedFaq] = React.useState<number | null>(null);
 
+  // Calculate trial days remaining
+  const getTrialDaysRemaining = () => {
+    if (!subscription?.trialEndsAt) return null;
+    const today = new Date();
+    const trialEnd = new Date(subscription.trialEndsAt);
+    const daysRemaining = Math.ceil((trialEnd.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    return Math.max(0, daysRemaining);
+  };
+
+  // Format date for display
+  const formatDate = (date: Date | string | null) => {
+    if (!date) return null;
+    return new Date(date).toLocaleDateString('en-GB', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  };
+
+  const trialDaysLeft = getTrialDaysRemaining();
+  const trialColor = trialDaysLeft === null ? null :
+    trialDaysLeft > 7 ? '#10B981' :
+    trialDaysLeft > 3 ? '#F59E0B' :
+    '#EF4444';
+
+  const trialProgress = trialDaysLeft === null ? 0 : Math.min((14 - trialDaysLeft) / 14 * 100, 100);
+
   React.useEffect(() => {
     if (justSubscribed) {
       showSuccess("Subscription activated! Your 14-day trial has started.");
@@ -162,6 +189,52 @@ export default function Billing() {
             Boost your Average Order Value with premium bundles. Every plan starts with a 14-day risk-free trial.
           </p>
         </div>
+
+        {/* Trial Countdown Banner */}
+        {subscription?.status === "active" || subscription?.status === "pending" ? (
+          <div style={{ background: "#F0FFFE", border: `2px solid ${trialColor}`, borderRadius: "12px", padding: "24px", marginBottom: "48px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
+              <div>
+                {trialDaysLeft !== null && trialDaysLeft > 0 ? (
+                  <div>
+                    <h3 style={{ fontSize: "18px", fontWeight: "700", color: "#111827", margin: "0 0 4px 0" }}>
+                      ⏱️ Trial Active: {trialDaysLeft} day{trialDaysLeft !== 1 ? 's' : ''} remaining
+                    </h3>
+                    <p style={{ fontSize: "14px", color: "#6B7280", margin: "0" }}>
+                      Trial expires: {formatDate(subscription.trialEndsAt)}
+                    </p>
+                  </div>
+                ) : (
+                  <div>
+                    <h3 style={{ fontSize: "18px", fontWeight: "700", color: "#111827", margin: "0 0 4px 0" }}>
+                      ✅ Subscription Active
+                    </h3>
+                    <p style={{ fontSize: "14px", color: "#6B7280", margin: "0" }}>
+                      Next billing: £{subscription && subscription.planName !== "free" ?
+                        subscription.planName === "kickstart_koala" ? "5" :
+                        subscription.planName === "scale_koala" ? "10" : "15"
+                      : "0"} on {formatDate(subscription.billingOn)}
+                    </p>
+                  </div>
+                )}
+              </div>
+              <div style={{ fontSize: "24px" }}>
+                {trialDaysLeft !== null && trialDaysLeft > 0 ? "🎉" : "🎯"}
+              </div>
+            </div>
+
+            {trialDaysLeft !== null && trialDaysLeft > 0 && (
+              <div style={{ background: "#E5E7EB", borderRadius: "8px", height: "8px", overflow: "hidden" }}>
+                <div style={{
+                  background: trialColor,
+                  height: "100%",
+                  width: `${trialProgress}%`,
+                  transition: "width 0.3s ease"
+                }} />
+              </div>
+            )}
+          </div>
+        ) : null}
 
         {/* Pricing Grid */}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "24px", marginBottom: "80px" }}>

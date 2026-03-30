@@ -23,8 +23,7 @@ const bundleTypeNames: Record<string, string> = {
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   try {
     await authenticate.admin(request);
-    // TODO: Enable subscription check once billing is set up
-    // await requireActiveSubscription(request);
+    await requireActiveSubscription(request);
 
     const url = new URL(request.url);
     const selectedType = url.searchParams.get("type") || "classic";

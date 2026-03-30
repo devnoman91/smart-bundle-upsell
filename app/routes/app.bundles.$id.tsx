@@ -19,8 +19,7 @@ import { useToast } from "../hooks/useToast";
 export const loader = async ({ request, params }: LoaderFunctionArgs) => {
   try {
     await authenticate.admin(request);
-    // TODO: Enable subscription check once billing is set up
-    // await requireActiveSubscription(request);
+    await requireActiveSubscription(request);
 
     const bundleId = params.id ? decodeURIComponent(params.id) : undefined;
     return { bundleId };
