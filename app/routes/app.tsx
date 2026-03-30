@@ -99,17 +99,30 @@ export default function App() {
 
   return (
     <AppProvider embedded apiKey={apiKey}>
-      <s-app-nav>
-       
-       
-        <s-link href="/app/bundles">My Bundles</s-link>
-        <s-link href="/app/bundle-types">Bundle Types</s-link>
-        <s-link href="/app/billing">
-          Billing {currentPlan && currentPlan !== "free" ? `(${currentPlan.replace(/_/g, " ")})` : ""}
-        </s-link>
-        <s-link href="/app/settings">Settings</s-link>
-      </s-app-nav>
-      <Outlet />
+      <div style={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
+        <s-app-nav>
+
+
+          <s-link href="/app/bundles">My Bundles</s-link>
+          <s-link href="/app/bundle-types">Bundle Types</s-link>
+          <s-link href="/app/billing">
+            Billing {currentPlan && currentPlan !== "free" ? `(${currentPlan.replace(/_/g, " ")})` : ""}
+          </s-link>
+          <s-link href="/app/settings">Settings</s-link>
+          <s-link href="/help">Help & Support</s-link>
+        </s-app-nav>
+        <div style={{ flex: 1 }}>
+          <Outlet />
+        </div>
+        <footer style={{ padding: "16px 20px", borderTop: "1px solid #e5e7eb", fontSize: "12px", color: "#666", textAlign: "center" }}>
+          <div style={{ display: "flex", justifyContent: "center", gap: "20px", flexWrap: "wrap" }}>
+            <a href="/help" style={{ color: "#2563eb", textDecoration: "none" }}>Help & Support</a>
+            <a href="/privacy" style={{ color: "#2563eb", textDecoration: "none" }}>Privacy Policy</a>
+            <a href="/terms" style={{ color: "#2563eb", textDecoration: "none" }}>Terms of Service</a>
+          </div>
+          <p style={{ margin: "8px 0 0 0" }}>Smart Bundle Upsell © 2026</p>
+        </footer>
+      </div>
     </AppProvider>
   );
 }
