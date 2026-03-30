@@ -36,20 +36,6 @@ export default function BundleTypes() {
     },
   ];
 
-  const selectButtonStyle: React.CSSProperties = {
-    width: "100%",
-    padding: "4px 16px",
-    backgroundColor: "#434342",
-    color: "white",
-    border: "none",
-    borderRadius: "5px",
-    fontSize: "16px",
-    fontWeight: "600",
-    cursor: "pointer",
-    transition: "all 0.2s",
-    marginTop: "auto",
-  };
-
   const cardStyle: React.CSSProperties = {
     border: "1px solid #000",
     borderRadius: "20px",
@@ -231,7 +217,22 @@ export default function BundleTypes() {
       {/* Bundle Types Grid */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "24px", marginBottom: "24px" }}>
         {bundleTypes.map((bundle) => (
-          <div key={bundle.id} style={cardStyle}>
+          <div
+            key={bundle.id}
+            style={{
+              ...cardStyle,
+              cursor: "pointer"
+            }}
+            onClick={() => window.location.href = `/app/bundles/new?type=${bundle.id}`}
+            onMouseEnter={(e) => {
+              (e.currentTarget as HTMLElement).style.transform = "translateY(-4px)";
+              (e.currentTarget as HTMLElement).style.boxShadow = "0 10px 15px -3px rgba(0,0,0,0.15)";
+            }}
+            onMouseLeave={(e) => {
+              (e.currentTarget as HTMLElement).style.transform = "translateY(0)";
+              (e.currentTarget as HTMLElement).style.boxShadow = "0 1px 3px rgba(0,0,0,0.05)";
+            }}
+          >
             {/* Header with tag */}
             <div style={{ marginBottom: "10px" }}>
               <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap:"10px" }}>
@@ -257,7 +258,7 @@ export default function BundleTypes() {
             </div>
 
             {/* Content */}
-            <div style={{ flex: 1,  }}>
+            <div style={{ flex: 1 }}>
               {/* Description */}
               {bundle.description && (
                 <p style={{ margin: "0 0 8px 0", fontSize: "20px",  fontWeight: "600", color: "#434342", textAlign: "center" }}>
@@ -273,21 +274,6 @@ export default function BundleTypes() {
               {/* Type-Specific Preview */}
               {renderBundlePreview(bundle.id)}
             </div>
-
-            {/* Select Button */}
-            <button
-            
-              onClick={() => window.location.href = `/app/bundles/new?type=${bundle.id}`}
-              style={selectButtonStyle}
-              onMouseEnter={(e) => {
-                (e.currentTarget as HTMLElement).style.backgroundColor = "#434342";
-              }}
-              onMouseLeave={(e) => {
-                (e.currentTarget as HTMLElement).style.backgroundColor = "#434342";
-              }}
-            >
-              Select
-            </button>
           </div>
         ))}
       </div>
