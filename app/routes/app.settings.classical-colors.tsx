@@ -16,8 +16,11 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
       primary_color: "#111827",
       accent_color: "#111827",
       button_text_color: "#ffffff",
+      savings_color: "#16a34a",
       border_radius: "8",
       heading_alignment: "left",
+      heading_text: "Bundle Offers",
+      heading_description: "Get more value by purchasing product bundles together!",
     }
   };
 };
@@ -31,8 +34,11 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     primary_color: formData.get("primary_color") as string,
     accent_color: formData.get("accent_color") as string,
     button_text_color: formData.get("button_text_color") as string,
+    savings_color: formData.get("savings_color") as string,
     border_radius: formData.get("border_radius") as string,
     heading_alignment: formData.get("heading_alignment") as string,
+    heading_text: formData.get("heading_text") as string,
+    heading_description: formData.get("heading_description") as string,
   };
 
   try {
@@ -78,9 +84,12 @@ export default function ClassicBranding() {
             <input type="hidden" name="primary_color" value={formState.primary_color} />
             <input type="hidden" name="accent_color" value={formState.accent_color} />
             <input type="hidden" name="button_text_color" value={formState.button_text_color} />
+            <input type="hidden" name="savings_color" value={formState.savings_color} />
             <input type="hidden" name="border_radius" value={formState.border_radius} />
             <input type="hidden" name="heading_alignment" value={formState.heading_alignment} />
-            <button type="submit" style={{ background: "#3f3f46", color: "#fff", border: "none", padding: "10px 24px", borderRadius: "6px", fontWeight: "600", cursor: "pointer", fontSize: "14px" }}>
+            <input type="hidden" name="heading_text" value={formState.heading_text} />
+            <input type="hidden" name="heading_description" value={formState.heading_description} />
+            <button type="submit" style={{ background: formState.primary_color, color: formState.button_text_color, border: "none", padding: "10px 24px", borderRadius: "6px", fontWeight: "600", cursor: "pointer", fontSize: "14px", transition: "all 0.2s" }} onMouseEnter={(e) => { e.currentTarget.style.opacity = "0.9"; }} onMouseLeave={(e) => { e.currentTarget.style.opacity = "1"; }}>
               Save Bundle
             </button>
           </Form>
@@ -92,6 +101,50 @@ export default function ClassicBranding() {
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "40px", marginBottom: "32px" }}>
             {/* Left - Settings */}
             <div>
+              <div style={{ background: "#f9fafb", padding: "28px", borderRadius: "6px", marginBottom: "24px" }}>
+                <h2 style={{ fontSize: "20px", fontWeight: "600", margin: "0", color: "#434342", marginBottom: "17px" }}>Content</h2>
+
+                <div style={{ marginBottom: "20px" }}>
+                  <label style={labelStyle}>Heading Text</label>
+                  <input type="text" value={formState.heading_text} onChange={e => setFormState({...formState, heading_text: e.target.value})} style={inputStyle} />
+                  <span style={helperTextStyle}>Main heading displayed on storefront</span>
+                </div>
+
+                <div style={{ marginBottom: "20px" }}>
+                  <label style={labelStyle}>Description Text</label>
+                  <textarea value={formState.heading_description} onChange={e => setFormState({...formState, heading_description: e.target.value})} style={{...inputStyle, minHeight: "80px", resize: "vertical"}} />
+                  <span style={helperTextStyle}>Subheading displayed below the main heading</span>
+                </div>
+
+                <div>
+                  <label style={labelStyle}>Heading Alignment</label>
+                  <div style={{ display: "flex", gap: "8px" }}>
+                    {["left", "center", "right"].map(align => (
+                      <button
+                        key={align}
+                        onClick={() => setFormState({...formState, heading_alignment: align})}
+                        style={{
+                          flex: 1,
+                          padding: "8px 12px",
+                          background: formState.heading_alignment === align ? "#2563eb" : "#f3f4f6",
+                          color: formState.heading_alignment === align ? "#fff" : "#111827",
+                          border: "1px solid #CAC4C4",
+                          borderRadius: "6px",
+                          cursor: "pointer",
+                          fontSize: "12px",
+                          fontWeight: "600",
+                          textTransform: "capitalize",
+                          transition: "all 0.2s"
+                        }}
+                      >
+                        {align}
+                      </button>
+                    ))}
+                  </div>
+                  <span style={helperTextStyle}>Alignment of heading and description</span>
+                </div>
+              </div>
+
               <div style={{ background: "#f9fafb", padding: "28px", borderRadius: "6px", marginBottom: "24px" }}>
                 <h2 style={{ fontSize: "20px", fontWeight: "600", margin: "0", color: "#434342", marginBottom: "17px" }}>Colors</h2>
 
@@ -132,42 +185,21 @@ export default function ClassicBranding() {
                   </div>
                   <span style={helperTextStyle}>Text color on button</span>
                 </div>
+
+                <div style={{ marginBottom: "20px" }}>
+                  <label style={labelStyle}>Savings Text Color</label>
+                  <input type="color" value={formState.savings_color} onChange={e => setFormState({...formState, savings_color: e.target.value})} style={{ ...inputStyle, height: "40px", padding: "4px", cursor: "pointer" }} />
+                  <span style={helperTextStyle}>Color for "Save X%" text</span>
+                </div>
               </div>
 
               <div style={{ background: "#f9fafb", padding: "28px", borderRadius: "6px" }}>
                 <h2 style={{ fontSize: "20px", fontWeight: "600", margin: "0", color: "#434342", marginBottom: "17px" }}>Appearance</h2>
 
-                <div style={{ marginBottom: "20px" }}>
+                <div>
                   <label style={labelStyle}>Border Radius</label>
                   <input type="range" min="0" max="30" value={formState.border_radius} onChange={e => setFormState({...formState, border_radius: e.target.value})} style={{ width: "100%", cursor: "pointer" }} />
                   <span style={helperTextStyle}>{formState.border_radius}px roundness</span>
-                </div>
-
-                <div>
-                  <label style={labelStyle}>Heading Alignment</label>
-                  <div style={{ display: "flex", gap: "8px" }}>
-                    {["left", "center", "right"].map(align => (
-                      <button
-                        key={align}
-                        onClick={() => setFormState({...formState, heading_alignment: align})}
-                        style={{
-                          flex: 1,
-                          padding: "8px 12px",
-                          background: formState.heading_alignment === align ? "#2563eb" : "#f3f4f6",
-                          color: formState.heading_alignment === align ? "#fff" : "#111827",
-                          border: "1px solid #CAC4C4",
-                          borderRadius: "6px",
-                          cursor: "pointer",
-                          fontSize: "12px",
-                          fontWeight: "600",
-                          textTransform: "capitalize",
-                          transition: "all 0.2s"
-                        }}
-                      >
-                        {align}
-                      </button>
-                    ))}
-                  </div>
                 </div>
               </div>
             </div>
@@ -175,9 +207,12 @@ export default function ClassicBranding() {
             {/* Right - Preview */}
             <div style={{ position: "sticky", top: "100px", height: "fit-content" }}>
               <div style={{ background: "#fff", padding: "24px", borderRadius: "12px", border: "1px solid #e5e7eb" }}>
-                <h3 style={{ fontSize: "18px", fontWeight: "700", color: formState.primary_color, margin: "0 0 20px 0", textAlign: formState.heading_alignment as any }}>
-                  Build Your Bundle
-                </h3>
+                <h2 style={{ fontSize: "32px", fontWeight: "800", color: formState.primary_color, margin: "0 0 12px 0", textAlign: formState.heading_alignment as any, letterSpacing: "-0.5px" }}>
+                  {formState.heading_text}
+                </h2>
+                <p style={{ fontSize: "16px", color: "#6b7280", margin: "0 0 20px 0", textAlign: formState.heading_alignment as any, lineHeight: "1.6" }}>
+                  {formState.heading_description}
+                </p>
 
                 {/* Product Grid */}
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "12px", marginBottom: "20px" }}>
@@ -203,7 +238,7 @@ export default function ClassicBranding() {
                   </div>
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px", fontSize: "13px" }}>
                     <span style={{ color: "#6b7280" }}>Savings:</span>
-                    <span style={{ color: "#16a34a", fontWeight: "600" }}>-$29.40</span>
+                    <span style={{ color: formState.savings_color, fontWeight: "600" }}>-$29.40</span>
                   </div>
                   <div style={{ borderTop: "1px solid #e5e7eb", paddingTop: "8px", display: "flex", justifyContent: "space-between", fontSize: "14px", fontWeight: "700" }}>
                     <span>Total:</span>

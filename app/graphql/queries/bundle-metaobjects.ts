@@ -190,8 +190,11 @@ export const CREATE_BRANDING_CLASSIC_DEFINITION = `
           { key: "secondary_color", name: "Secondary Color", type: "single_line_text_field" }
           { key: "accent_color", name: "Accent Color", type: "single_line_text_field" }
           { key: "button_text_color", name: "Button Text Color", type: "single_line_text_field" }
+          { key: "savings_color", name: "Savings Color", type: "single_line_text_field" }
           { key: "border_radius", name: "Border Radius", type: "single_line_text_field" }
           { key: "heading_alignment", name: "Heading Alignment", type: "single_line_text_field" }
+          { key: "heading_text", name: "Heading Text", type: "single_line_text_field" }
+          { key: "heading_description", name: "Heading Description", type: "multi_line_text_field" }
           { key: "font_family", name: "Font Family", type: "single_line_text_field" }
           { key: "title_font_size", name: "Title Font Size", type: "single_line_text_field" }
           { key: "price_font_size", name: "Price Font Size", type: "single_line_text_field" }

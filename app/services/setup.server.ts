@@ -143,10 +143,10 @@ export async function ensureBrandingDefinitions(request: Request, admin?: any): 
 
 export async function migrateBrandingDefinitions(request: Request, admin?: any): Promise<void> {
   const types = [
-    { 
-      type: "shopify_app_bundlesales_branding_classic", 
+    {
+      type: "shopify_app_bundlesales_branding_classic",
       mutation: CREATE_BRANDING_CLASSIC_DEFINITION,
-      expectedFields: 11
+      expectedFields: 14
     },
     {
       type: "shopify_app_bundlesales_branding_volume",

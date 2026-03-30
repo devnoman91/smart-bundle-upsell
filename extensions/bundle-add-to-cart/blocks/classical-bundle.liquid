@@ -18,7 +18,7 @@
     margin: 0 0 12px 0;
     font-size: 32px;
     font-weight: 800;
-    color: var(--accent, #111827);
+    color: var(--primary, #111827);
     letter-spacing: -0.5px;
     text-align: var(--heading-align, left);
   }
@@ -27,7 +27,7 @@
     font-size: 16px;
     color: #6b7280;
     line-height: 1.6;
-    max-width: 600px;
+    text-align: var(--heading-align, left);
   }
   .bundle-item {
     margin: 0 auto;
@@ -92,8 +92,13 @@
     border-radius: 15px;
   }
   .product-card:hover {
-
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  }
+  .product-checkbox {
+    accent-color: var(--primary, #111827);
+    cursor: pointer;
+    width: 18px;
+    height: 18px;
   }
   .product-image {
     width: 100%;
@@ -129,7 +134,7 @@
     transition: all 0.2s;
   }
   .qty-btn:hover {
-    background: #008060;
+    background: var(--primary, #008060);
     color: white;
   }
   .qty-display {
@@ -183,7 +188,7 @@
     border: 1px solid #dcfce7;
     border-radius: 6px;
     font-weight: 600;
-    color: #16a34a;
+    color: var(--savings-color, #16a34a);
     text-align: center;
     font-size: 14px;
   }
@@ -221,6 +226,7 @@
     --primary: #111827;
     --accent: #111827;
     --btn-text: #ffffff;
+    --savings-color: #16a34a;
     --radius: 8px;
     --heading-align: left;
     --grid-cols: 3;
@@ -228,8 +234,8 @@
   "
 >
   <div class="bundle-builder-header">
-    <h2>Bundle Offers</h2>
-    <p>Get more value by purchasing product bundles together!</p>
+    <h2 id="bundle-heading">Bundle Offers</h2>
+    <p id="bundle-description">Get more value by purchasing product bundles together!</p>
   </div>
 
   <div id="bundles-container">
@@ -287,6 +293,10 @@
         root.style.setProperty('--btn-text', branding.button_text_color);
         console.log('[Bundle Block] Set --btn-text to', branding.button_text_color);
       }
+      if (branding.savings_color) {
+        root.style.setProperty('--savings-color', branding.savings_color);
+        console.log('[Bundle Block] Set --savings-color to', branding.savings_color);
+      }
       if (branding.border_radius) {
         const radiusValue = branding.border_radius.includes('px') ? branding.border_radius : branding.border_radius + 'px';
         root.style.setProperty('--radius', radiusValue);
@@ -295,6 +305,20 @@
       if (branding.heading_alignment) {
         root.style.setProperty('--heading-align', branding.heading_alignment);
         console.log('[Bundle Block] Set --heading-align to', branding.heading_alignment);
+      }
+      if (branding.heading_text) {
+        const headingEl = document.getElementById('bundle-heading');
+        if (headingEl) {
+          headingEl.textContent = branding.heading_text;
+          console.log('[Bundle Block] Set heading text to', branding.heading_text);
+        }
+      }
+      if (branding.heading_description) {
+        const descEl = document.getElementById('bundle-description');
+        if (descEl) {
+          descEl.textContent = branding.heading_description;
+          console.log('[Bundle Block] Set description text to', branding.heading_description);
+        }
       }
     }
 
@@ -467,7 +491,7 @@
                 </div>
                 <div class="summary-total">
                   <span>Total</span>
-                   <span data-total-price="${bundleId}" style="color: #16a34a; font-size: var(--price-size);">${currency}0.00</span>
+                   <span data-total-price="${bundleId}" style="color: var(--primary, #111827); font-size: var(--price-size); font-weight: 700;">${currency}0.00</span>
                 </div>
                 ${savingsHtml}
                 <button type="button" class="add-to-cart-btn" data-bundle-id="${bundleId}" data-bundle-title="${
