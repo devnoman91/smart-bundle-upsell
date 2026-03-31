@@ -1,4 +1,4 @@
-import { authenticate, PlanName, BillingReplacementBehavior, billing } from "../shopify.server";
+import { authenticate, PlanName, BillingReplacementBehavior } from "../shopify.server";
 import prisma from "../db.server";
 
 export interface SubscriptionInfo {
@@ -13,7 +13,7 @@ export interface SubscriptionInfo {
  */
 export async function getCurrentPlan(request: Request): Promise<SubscriptionInfo> {
   console.log("[getCurrentPlan] Starting...");
-  const { session } = await authenticate.admin(request);
+  const { session, billing } = await authenticate.admin(request);
 
   if (!session?.shop) {
     throw new Error("No shop session found");
@@ -88,10 +88,11 @@ export async function requestPlan(
   planName: PlanName
 ): Promise<Response> {
   console.log("[requestPlan] Starting billing request for plan:", planName);
+
+  const { session, billing } = await authenticate.admin(request);
+
   console.log("[requestPlan] billing object:", !!billing);
   console.log("[requestPlan] billing.request method:", typeof billing?.request);
-
-  const { session } = await authenticate.admin(request);
 
   if (!session?.shop) {
     throw new Error("No shop session found");
