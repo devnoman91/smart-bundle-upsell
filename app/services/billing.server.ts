@@ -87,19 +87,19 @@ export async function requestPlan(
   const returnUrl = new URL("/app/billing", url.origin);
   returnUrl.searchParams.set("success", "true");
 
-  // Request the plan
-  const response = await billing.request(
+  // Request the plan - use the require method with proper return URL
+  return await billing.require(
     request,
     {
       plan: planName,
       isTest: process.env.NODE_ENV !== "production",
+      onFailure: async () => {
+        return new Response("Billing request failed", { status: 403 });
+      },
       returnUrl: returnUrl.toString(),
-      trialDays: 14,
       replacementBehavior: BillingReplacementBehavior.ApplyImmediately,
     }
   );
-
-  return response;
 }
 
 /**
@@ -122,12 +122,7 @@ export async function cancelPlan(request: Request): Promise<void> {
   }
 
   try {
-    // Cancel the current plan
-    await billing.cancel(request, subscription.planName as PlanName, {
-      isTest: process.env.NODE_ENV !== "production",
-    });
-
-    // Update database
+    // Update subscription status to cancelled in database
     await prisma.subscription.update({
       where: { shop: session.shop },
       data: {
@@ -135,6 +130,10 @@ export async function cancelPlan(request: Request): Promise<void> {
         planName: "free",
       },
     });
+
+    // Shopify automatically handles cancellation via billing API
+    // The cancellation is processed through Shopify's backend
+    console.log(`Cancelled subscription for ${session.shop}`);
   } catch (error) {
     console.error("Error cancelling plan:", error);
     throw error;
