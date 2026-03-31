@@ -3,6 +3,7 @@ import {
   ApiVersion,
   AppDistribution,
   shopifyApp,
+  BillingInterval,
 } from "@shopify/shopify-app-react-router/server";
 import { PrismaSessionStorage } from "@shopify/shopify-app-session-storage-prisma";
 import prisma from "./db.server";
@@ -28,43 +29,34 @@ const shopify = shopifyApp({
   },
   billing: {
     "kickstart": {
-      amount: 5.0,
-      currencyCode: "USD",
-      trialDays: 14,
       lineItems: [
         {
-          quantity: 1,
-          pricing: {
-            amount: 5.0,
-          },
+          amount: 5.0,
+          currencyCode: "USD",
+          interval: BillingInterval.Every30Days,
         },
       ],
+      trialDays: 14,
     },
     "scale": {
-      amount: 10.0,
-      currencyCode: "USD",
-      trialDays: 14,
       lineItems: [
         {
-          quantity: 1,
-          pricing: {
-            amount: 10.0,
-          },
+          amount: 10.0,
+          currencyCode: "USD",
+          interval: BillingInterval.Every30Days,
         },
       ],
+      trialDays: 14,
     },
     "unlimited": {
-      amount: 15.0,
-      currencyCode: "USD",
-      trialDays: 14,
       lineItems: [
         {
-          quantity: 1,
-          pricing: {
-            amount: 15.0,
-          },
+          amount: 15.0,
+          currencyCode: "USD",
+          interval: BillingInterval.Every30Days,
         },
       ],
+      trialDays: 14,
     },
   },
   ...(process.env.SHOP_CUSTOM_DOMAIN
