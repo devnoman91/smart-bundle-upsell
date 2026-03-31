@@ -31,19 +31,19 @@ const shopify = shopifyApp({
   billing: {
     "kickstart": {
       amount: 5.0,
-      currencyCode: "GBP",
+      currencyCode: "USD",
       interval: BillingInterval.Every30Days,
       trialDays: 14,
     },
     "scale": {
       amount: 10.0,
-      currencyCode: "GBP",
+      currencyCode: "USD",
       interval: BillingInterval.Every30Days,
       trialDays: 14,
     },
     "unlimited": {
       amount: 15.0,
-      currencyCode: "GBP",
+      currencyCode: "USD",
       interval: BillingInterval.Every30Days,
       trialDays: 14,
     },
