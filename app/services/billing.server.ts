@@ -87,19 +87,22 @@ export async function requestPlan(
   const returnUrl = new URL("/app/billing", url.origin);
   returnUrl.searchParams.set("success", "true");
 
-  // Request the plan - use the require method with proper return URL
-  return await billing.require(
-    request,
-    {
-      plan: planName,
-      isTest: process.env.NODE_ENV !== "production",
-      onFailure: async () => {
-        return new Response("Billing request failed", { status: 403 });
-      },
-      returnUrl: returnUrl.toString(),
-      replacementBehavior: BillingReplacementBehavior.ApplyImmediately,
-    }
-  );
+  try {
+    // Use Shopify's billing.request() which returns a Response object
+    // This redirects user to Shopify's billing flow
+    return await billing.request(
+      request,
+      {
+        plan: planName,
+        isTest: process.env.NODE_ENV !== "production",
+        returnUrl: returnUrl.toString(),
+        replacementBehavior: BillingReplacementBehavior.ApplyImmediately,
+      }
+    );
+  } catch (error) {
+    console.error("Billing request error:", error);
+    throw new Error(`Failed to request billing: ${error instanceof Error ? error.message : String(error)}`);
+  }
 }
 
 /**
