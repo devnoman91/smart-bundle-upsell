@@ -87,21 +87,17 @@ export async function requestPlan(
   const returnUrl = new URL("/app/billing", url.origin);
   returnUrl.searchParams.set("success", "true");
 
-  try {
-    // Use Shopify's billing API to request subscription
-    return await billing.request(
-      request,
-      {
-        plan: planName,
-        isTest: process.env.NODE_ENV !== "production",
-        returnUrl: returnUrl.toString(),
-        replacementBehavior: BillingReplacementBehavior.ApplyImmediately,
-      }
-    );
-  } catch (error) {
-    console.error("Billing request error:", error);
-    throw new Error(`Failed to request billing: ${error instanceof Error ? error.message : String(error)}`);
-  }
+  // billing.request() redirects and throws - don't wrap in try-catch!
+  // It returns Promise<never> and handles the redirect internally
+  return await billing.request(
+    request,
+    {
+      plan: planName,
+      isTest: process.env.NODE_ENV !== "production",
+      returnUrl: returnUrl.toString(),
+      replacementBehavior: BillingReplacementBehavior.ApplyImmediately,
+    }
+  );
 }
 
 /**

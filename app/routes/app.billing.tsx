@@ -30,12 +30,9 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   const planName = formData.get("planName") as string;
 
   if (intent === "subscribe" && planName) {
-    try {
-      return await requestPlan(request, planName as any);
-    } catch (error) {
-      console.error("Error requesting plan:", error);
-      return { error: "Failed to start subscription" };
-    }
+    // requestPlan calls billing.request() which redirects and never returns
+    // Don't wrap in try-catch - let the redirect through!
+    return await requestPlan(request, planName as any);
   }
 
   if (intent === "cancel") {
