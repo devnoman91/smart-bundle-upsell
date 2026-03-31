@@ -34,7 +34,8 @@ export async function getCurrentPlan(request: Request): Promise<SubscriptionInfo
   for (const planName of plans) {
     try {
       console.log("[getCurrentPlan] Checking plan:", planName);
-      const subscription = await billing.check(request, planName, {
+      const subscription = await billing.check({
+        plan: planName,
         isTest: process.env.NODE_ENV !== "production",
       });
 
@@ -110,15 +111,12 @@ export async function requestPlan(
 
   // billing.request() redirects and throws - don't wrap in try-catch!
   // It returns Promise<never> and handles the redirect internally
-  return await billing.request(
-    request,
-    {
-      plan: planName,
-      isTest: process.env.NODE_ENV !== "production",
-      returnUrl: returnUrl.toString(),
-      replacementBehavior: BillingReplacementBehavior.ApplyImmediately,
-    }
-  );
+  return await billing.request({
+    plan: planName,
+    isTest: process.env.NODE_ENV !== "production",
+    returnUrl: returnUrl.toString(),
+    replacementBehavior: BillingReplacementBehavior.ApplyImmediately,
+  });
 }
 
 /**
