@@ -34,18 +34,42 @@ const shopify = shopifyApp({
       currencyCode: "USD",
       interval: BillingInterval.Every30Days,
       trialDays: 14,
+      lineItems: [
+        {
+          quantity: 1,
+          pricing: {
+            amount: 5.0,
+          },
+        },
+      ],
     },
     "scale": {
       amount: 10.0,
       currencyCode: "USD",
       interval: BillingInterval.Every30Days,
       trialDays: 14,
+      lineItems: [
+        {
+          quantity: 1,
+          pricing: {
+            amount: 10.0,
+          },
+        },
+      ],
     },
     "unlimited": {
       amount: 15.0,
       currencyCode: "USD",
       interval: BillingInterval.Every30Days,
       trialDays: 14,
+      lineItems: [
+        {
+          quantity: 1,
+          pricing: {
+            amount: 15.0,
+          },
+        },
+      ],
     },
   },
   ...(process.env.SHOP_CUSTOM_DOMAIN
