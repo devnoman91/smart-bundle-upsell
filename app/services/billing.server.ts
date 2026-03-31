@@ -1,4 +1,4 @@
-import { authenticate, billing, PlanName, BillingReplacementBehavior } from "../shopify.server";
+import { authenticate, PlanName, BillingReplacementBehavior, billing } from "../shopify.server";
 import prisma from "../db.server";
 
 export interface SubscriptionInfo {
@@ -88,8 +88,7 @@ export async function requestPlan(
   returnUrl.searchParams.set("success", "true");
 
   try {
-    // Use Shopify's billing.request() which returns a Response object
-    // This redirects user to Shopify's billing flow
+    // Use Shopify's billing API to request subscription
     return await billing.request(
       request,
       {
