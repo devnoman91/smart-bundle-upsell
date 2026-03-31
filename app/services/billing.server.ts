@@ -1,4 +1,4 @@
-import { authenticate, PlanName, BillingReplacementBehavior, billing } from "../shopify.server";
+import { authenticate, PlanName, BillingReplacementBehavior, shopify } from "../shopify.server";
 import prisma from "../db.server";
 
 export interface SubscriptionInfo {
@@ -29,7 +29,7 @@ export async function getCurrentPlan(request: Request): Promise<SubscriptionInfo
 
   for (const planName of plans) {
     try {
-      const subscription = await billing.check(request, planName, {
+      const subscription = await shopify.billing.check(request, planName, {
         isTest: process.env.NODE_ENV !== "production",
       });
 
@@ -89,7 +89,7 @@ export async function requestPlan(
 
   // billing.request() redirects and throws - don't wrap in try-catch!
   // It returns Promise<never> and handles the redirect internally
-  return await billing.request(
+  return await shopify.billing.request(
     request,
     {
       plan: planName,
