@@ -21,6 +21,8 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 };
 
 export const action = async ({ request }: ActionFunctionArgs) => {
+  console.log("[action] Received request method:", request.method);
+
   if (request.method !== "POST") {
     return null;
   }
@@ -29,13 +31,17 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   const intent = formData.get("intent");
   const planName = formData.get("planName") as string;
 
+  console.log("[action] Intent:", intent, "Plan:", planName);
+
   if (intent === "subscribe" && planName) {
     // requestPlan calls billing.request() which redirects and never returns
     // Don't wrap in try-catch - let the redirect through!
+    console.log("[action] Calling requestPlan...");
     return await requestPlan(request, planName as any);
   }
 
   if (intent === "cancel") {
+    console.log("[action] Cancelling plan...");
     try {
       await cancelPlan(request);
       return { success: "Plan cancelled" };
@@ -95,7 +101,7 @@ export default function Billing() {
 
   const plans = [
     {
-      id: "kickstart_koala",
+      id: "kickstart",
       name: "Starter",
       description: "Ideal for stores just starting with bundles.",
       price: 5,
@@ -108,7 +114,7 @@ export default function Billing() {
       ],
     },
     {
-      id: "scale_koala",
+      id: "scale",
       name: "Growth",
       description: "Perfect for growing stores scaling their sales.",
       price: 10,
@@ -121,7 +127,7 @@ export default function Billing() {
       ],
     },
     {
-      id: "unlimited_koala",
+      id: "unlimited",
       name: "Pro",
       description: "Unleash the full power for high-volume stores.",
       price: 15,
@@ -145,7 +151,7 @@ export default function Billing() {
       a: "Yes! You can upgrade or downgrade at any time. Shopify will automatically handle the prorated amount, ensuring you only pay for what you use."
     },
     {
-      q: "What if I hit my revenue limit on the Kickstart or Scale plans?",
+      q: "What if I hit my revenue limit on the Starter or Growth plans?",
       a: "We never want to block your sales. If you consistently exceed your limit, we'll suggest an upgrade to a plan that better fits your success."
     }
   ];
@@ -208,8 +214,8 @@ export default function Billing() {
                     </h3>
                     <p style={{ fontSize: "14px", color: "#6B7280", margin: "0" }}>
                       Next billing: ${subscription && subscription.planName !== "free" ?
-                        subscription.planName === "kickstart_koala" ? "5" :
-                        subscription.planName === "scale_koala" ? "10" : "15"
+                        subscription.planName === "kickstart" ? "5" :
+                        subscription.planName === "scale" ? "10" : "15"
                       : "0"} on {formatDate(subscription.billingOn)}
                     </p>
                   </div>

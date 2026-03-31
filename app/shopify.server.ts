@@ -10,9 +10,9 @@ import { PrismaSessionStorage } from "@shopify/shopify-app-session-storage-prism
 import prisma from "./db.server";
 
 // Plan name constants
-export const PLAN_KICKSTART = "kickstart_koala";
-export const PLAN_SCALE = "scale_koala";
-export const PLAN_UNLIMITED = "unlimited_koala";
+export const PLAN_KICKSTART = "kickstart";
+export const PLAN_SCALE = "scale";
+export const PLAN_UNLIMITED = "unlimited";
 
 export type PlanName = typeof PLAN_KICKSTART | typeof PLAN_SCALE | typeof PLAN_UNLIMITED;
 
@@ -29,19 +29,19 @@ const shopify = shopifyApp({
     expiringOfflineAccessTokens: false,
   },
   billing: {
-    "kickstart_koala": {
+    "kickstart": {
       amount: 5.0,
       currencyCode: "GBP",
       interval: BillingInterval.Every30Days,
       trialDays: 14,
     },
-    "scale_koala": {
+    "scale": {
       amount: 10.0,
       currencyCode: "GBP",
       interval: BillingInterval.Every30Days,
       trialDays: 14,
     },
-    "unlimited_koala": {
+    "unlimited": {
       amount: 15.0,
       currencyCode: "GBP",
       interval: BillingInterval.Every30Days,

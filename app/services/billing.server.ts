@@ -12,14 +12,18 @@ export interface SubscriptionInfo {
  * Get the current plan for the shop, synced from Shopify billing API
  */
 export async function getCurrentPlan(request: Request): Promise<SubscriptionInfo> {
+  console.log("[getCurrentPlan] Starting...");
   const { session } = await authenticate.admin(request);
 
   if (!session?.shop) {
     throw new Error("No shop session found");
   }
 
+  console.log("[getCurrentPlan] Shop:", session.shop);
+  console.log("[getCurrentPlan] shopify.billing:", !!shopify.billing);
+
   // Check Shopify billing status for each plan
-  const plans = ["kickstart_koala", "scale_koala", "unlimited_koala"] as const;
+  const plans = ["kickstart", "scale", "unlimited"] as const;
   let activePlan: SubscriptionInfo = {
     planName: null,
     status: null,
@@ -29,9 +33,12 @@ export async function getCurrentPlan(request: Request): Promise<SubscriptionInfo
 
   for (const planName of plans) {
     try {
+      console.log("[getCurrentPlan] Checking plan:", planName);
       const subscription = await shopify.billing.check(request, planName, {
         isTest: process.env.NODE_ENV !== "production",
       });
+
+      console.log("[getCurrentPlan] Plan", planName, "status:", subscription?.status);
 
       if (subscription?.status === "active" || subscription?.status === "pending") {
         activePlan = {
@@ -40,13 +47,17 @@ export async function getCurrentPlan(request: Request): Promise<SubscriptionInfo
           trialEndsAt: subscription.trialEndsAt ? new Date(subscription.trialEndsAt) : null,
           billingOn: subscription.billingOn ? new Date(subscription.billingOn) : null,
         };
+        console.log("[getCurrentPlan] Found active plan:", activePlan);
         break;
       }
     } catch (error) {
+      console.log("[getCurrentPlan] Error checking plan:", planName, error);
       // Plan not yet requested or error checking
       continue;
     }
   }
+
+  console.log("[getCurrentPlan] Final activePlan:", activePlan);
 
   // Upsert into database cache
   await prisma.subscription.upsert({
@@ -76,16 +87,25 @@ export async function requestPlan(
   request: Request,
   planName: PlanName
 ): Promise<Response> {
+  console.log("[requestPlan] Starting billing request for plan:", planName);
+  console.log("[requestPlan] shopify object:", !!shopify);
+  console.log("[requestPlan] shopify.billing:", !!shopify.billing);
+
   const { session } = await authenticate.admin(request);
 
   if (!session?.shop) {
     throw new Error("No shop session found");
   }
 
+  console.log("[requestPlan] Shop found:", session.shop);
+
   // Get current URL for return_url
   const url = new URL(request.url);
   const returnUrl = new URL("/app/billing", url.origin);
   returnUrl.searchParams.set("success", "true");
+
+  console.log("[requestPlan] Return URL:", returnUrl.toString());
+  console.log("[requestPlan] Calling shopify.billing.request()...");
 
   // billing.request() redirects and throws - don't wrap in try-catch!
   // It returns Promise<never> and handles the redirect internally
