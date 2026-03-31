@@ -814,7 +814,7 @@ export default function NewBundle() {
             style={{
               flex: 1,
               padding: "12px 16px",
-              backgroundColor: !formData.title || formData.products.length === 0 ? "#d1d5db" : "#047857",
+              backgroundColor: !formData.title || formData.products.length === 0 ? "#d1d5db" : "#111827",
               color: "white",
               border: "none",
               borderRadius: "6px",
@@ -825,11 +825,11 @@ export default function NewBundle() {
             }}
             onMouseEnter={(e) => {
               if (!formData.title || formData.products.length === 0) return;
-              e.currentTarget.style.backgroundColor = "#065f46";
+              e.currentTarget.style.backgroundColor = "#000000";
             }}
             onMouseLeave={(e) => {
               if (!formData.title || formData.products.length === 0) return;
-              e.currentTarget.style.backgroundColor = "#047857";
+              e.currentTarget.style.backgroundColor = "#111827";
             }}
           >
             Publish Bundle

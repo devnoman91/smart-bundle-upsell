@@ -12,7 +12,7 @@ export default function BundleTypes() {
   const bundleTypes = [
     {
       id: "bundle-add-to-cart",
-      name: "Koala Classic Pick & Mix",
+      name: "Classic Pick & Mix",
       tag: "Popular",
       tagColor: "#fef3c7",
       tagTextColor: "#92400e",
@@ -21,7 +21,7 @@ export default function BundleTypes() {
     },
     {
       id: "bundle_pdp",
-      name: "Koala Premium Buy All",
+      name: "Premium Buy All",
       tag: "Best Value",
       tagColor: "#ecfdf5",
       tagTextColor: "#065f46",
@@ -30,7 +30,7 @@ export default function BundleTypes() {
     },
     {
       id: "volume_discount",
-      name: "Koala Volume Discount",
+      name: "Volume Discount",
       description: "Increase your AOV by rewarding customers for larger purchases.",
       subtitle: "The more they buy, the more they save",
     },
@@ -54,7 +54,7 @@ export default function BundleTypes() {
     switch (bundleId) {
       case "bundle-add-to-cart":
         return (
-          <div style={{ marginBottom: "24px", background: "#f9fafb", borderRadius: "12px", padding: "16px", border: "1px dashed #7EBCE8" }}>
+          <div style={{ marginBottom: "24px", background: "#f9fafb", borderRadius: "12px", padding: "16px", border: "1px dashed #d1d5db" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "12px" }}>
               <div style={{ width: "10px", height: "10px", borderRadius: "2px", background: "#111827" }} />
               <div style={{ width: "10px", height: "10px", borderRadius: "2px", background: "#d1d5db" }} />
@@ -86,7 +86,7 @@ export default function BundleTypes() {
             <div
                   style={{
                     height: "30px",
-                    background: "#005089",
+                    background: "#111827",
                     borderRadius: "3px",
                     width: "100%",
                     display: "flex",
@@ -130,7 +130,7 @@ export default function BundleTypes() {
 
       case "bundle_pdp":
         return (
-          <div style={{ marginBottom: "24px", background: "#fff", borderRadius: "12px", padding: "16px", border: "1px dashed #7EBCE8", boxShadow: "0 10px 15px -3px rgba(0,0,0,0.1)", position: "relative", overflow: "hidden" }}>
+          <div style={{ marginBottom: "24px", background: "#fff", borderRadius: "12px", padding: "16px", border: "1px dashed #d1d5db", boxShadow: "0 10px 15px -3px rgba(0,0,0,0.1)", position: "relative", overflow: "hidden" }}>
             <div style={{ position: "absolute", top: 0, left: 0, width: "4px", height: "100%", background: "#111827" }} />
             <div style={{ height: "8px", width: "60%", background: "#111827", borderRadius: "4px", marginBottom: "12px" }} />
             <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginBottom: "12px" }}>
@@ -149,13 +149,13 @@ export default function BundleTypes() {
 
       case "volume_discount":
         return (
-          <div style={{ marginBottom: "24px", background: "#f9fafb", borderRadius: "12px", padding: "16px", border: "1px dashed #7EBCE8" }}>
+          <div style={{ marginBottom: "24px", background: "#f9fafb", borderRadius: "12px", padding: "16px", border: "1px dashed #d1d5db" }}>
             <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
               <div style={{ alignItems:"center", display: "flex", justifyContent: "space-between", padding: "8px 8px 8px 11px", background: "#fff", border: "1px solid #e5e7eb", borderRadius: "6px" }}>
                 <div style={{ fontSize: "12px", color: "#434342", fontWeight: "300" }}>
                   buy 2 and get a discount!
                 </div>
-                <div style={{ alignItems:"center", display: "flex", justifyContent: "center", height: "20px", width: "70px", background: "#005089", borderRadius: "2px", fontSize: "11px", color: "#fff", fontWeight: "500", textAlign:"center" }}>
+                <div style={{ alignItems:"center", display: "flex", justifyContent: "center", height: "20px", width: "70px", background: "#111827", borderRadius: "2px", fontSize: "11px", color: "#fff", fontWeight: "500", textAlign:"center" }}>
                    Save Now
                 </div>
               </div>
@@ -163,7 +163,7 @@ export default function BundleTypes() {
                 <div style={{ fontSize: "12px", color: "#434342", fontWeight: "300" }}>
                   buy 2 and get a discount!
                 </div>
-                <div style={{ alignItems:"center", display: "flex", justifyContent: "center", height: "20px", width: "70px", background: "#005089", borderRadius: "2px", fontSize: "11px", color: "#fff", fontWeight: "500", textAlign:"center" }}>
+                <div style={{ alignItems:"center", display: "flex", justifyContent: "center", height: "20px", width: "70px", background: "#111827", borderRadius: "2px", fontSize: "11px", color: "#fff", fontWeight: "500", textAlign:"center" }}>
                    Save Now
                 </div>
               </div>
@@ -171,7 +171,7 @@ export default function BundleTypes() {
                 <div style={{ fontSize: "12px", color: "#434342", fontWeight: "300" }}>
                   buy 2 and get a discount!
                 </div>
-                <div style={{ alignItems:"center", display: "flex", justifyContent: "center", height: "20px", width: "70px", background: "#005089", borderRadius: "2px", fontSize: "11px", color: "#fff", fontWeight: "500", textAlign:"center" }}>
+                <div style={{ alignItems:"center", display: "flex", justifyContent: "center", height: "20px", width: "70px", background: "#111827", borderRadius: "2px", fontSize: "11px", color: "#fff", fontWeight: "500", textAlign:"center" }}>
                    Save Now
                 </div>
               </div>

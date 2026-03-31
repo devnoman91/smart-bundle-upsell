@@ -99,7 +99,7 @@ export default function Billing() {
   const plans = [
     {
       id: "kickstart_koala",
-      name: "Kickstart Koala",
+      name: "Starter",
       description: "Ideal for stores just starting with bundles.",
       price: 5,
       features: [
@@ -112,12 +112,12 @@ export default function Billing() {
     },
     {
       id: "scale_koala",
-      name: "Scale Koala",
+      name: "Growth",
       description: "Perfect for growing stores scaling their sales.",
       price: 10,
       features: [
         "Up to £5000 bundle revenue/mo",
-        "Everything in Kickstart",
+        "Everything in Starter",
         "Premium Buy All (PDP) Bundles",
         "Advanced Branding",
         "Priority Support",
@@ -125,12 +125,12 @@ export default function Billing() {
     },
     {
       id: "unlimited_koala",
-      name: "Unlimited Koala",
+      name: "Pro",
       description: "Unleash the full power for high-volume stores.",
       price: 15,
       features: [
         "Unlimited bundle revenue",
-        "Everything in Scale",
+        "Everything in Growth",
         "Early access to new features",
         "Dedicated account manager",
         "Full design assistance",
@@ -245,13 +245,13 @@ export default function Billing() {
                 key={plan.id} 
                 style={{
                   ...cardStyle,
-                  borderColor: isCurrent ? "#10B981" : "#E5E7EB",
-                  boxShadow: isCurrent ? "0 10px 15px -3px rgba(16, 185, 129, 0.1)" : "0 4px 6px -1px rgba(0, 0, 0, 0.05)",
+                  borderColor: isCurrent ? "#111827" : "#E5E7EB",
+                  boxShadow: isCurrent ? "0 10px 15px -3px rgba(17, 24, 39, 0.15)" : "0 4px 6px -1px rgba(0, 0, 0, 0.05)",
                   borderWidth: isCurrent ? "2px" : "1px",
                 }}
               >
                 {isCurrent && (
-                  <div style={{ alignSelf: "flex-start", padding: "4px 12px", background: "#D1FAE5", borderRadius: "9999px", color: "#065F46", fontSize: "12px", fontWeight: "700", marginBottom: "16px" }}>
+                  <div style={{ alignSelf: "flex-start", padding: "4px 12px", background: "#111827", borderRadius: "9999px", color: "#fff", fontSize: "12px", fontWeight: "700", marginBottom: "16px" }}>
                     CURRENT PLAN
                   </div>
                 )}
@@ -266,7 +266,7 @@ export default function Billing() {
                 <div style={{ marginBottom: "32px", display: "flex", flexDirection: "column", gap: "12px" }}>
                   {plan.features.map((f, i) => (
                     <div key={i} style={{ display: "flex", gap: "10px", alignItems: "center", fontSize: "14px", color: "#4B5563" }}>
-                      <svg width="16" height="16" viewBox="0 0 20 20" fill="#10B981"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
+                      <svg width="16" height="16" viewBox="0 0 20 20" fill="#111827"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
                       {f}
                     </div>
                   ))}

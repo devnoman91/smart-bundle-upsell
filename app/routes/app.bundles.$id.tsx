@@ -545,7 +545,7 @@ export default function EditBundle() {
             style={{
               flex: 1,
               padding: "12px 16px",
-              backgroundColor: "#047857",
+              backgroundColor: "#111827",
               color: "white",
               border: "none",
               borderRadius: "6px",
@@ -555,10 +555,10 @@ export default function EditBundle() {
               transition: "background-color 0.2s",
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = "#065f46";
+              e.currentTarget.style.backgroundColor = "#000000";
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = "#047857";
+              e.currentTarget.style.backgroundColor = "#111827";
             }}
           >
             Update Bundle
