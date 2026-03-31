@@ -1,4 +1,4 @@
-import { authenticate, PlanName, BillingReplacementBehavior } from "../shopify.server";
+import { authenticate, PlanName } from "../shopify.server";
 import prisma from "../db.server";
 
 export interface SubscriptionInfo {
@@ -115,7 +115,6 @@ export async function requestPlan(
     plan: planName,
     isTest: process.env.NODE_ENV !== "production",
     returnUrl: returnUrl.toString(),
-    replacementBehavior: BillingReplacementBehavior.ApplyImmediately,
   });
 }
 

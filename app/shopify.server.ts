@@ -3,8 +3,6 @@ import {
   ApiVersion,
   AppDistribution,
   shopifyApp,
-  BillingInterval,
-  BillingReplacementBehavior,
 } from "@shopify/shopify-app-react-router/server";
 import { PrismaSessionStorage } from "@shopify/shopify-app-session-storage-prisma";
 import prisma from "./db.server";
@@ -32,7 +30,6 @@ const shopify = shopifyApp({
     "kickstart": {
       amount: 5.0,
       currencyCode: "USD",
-      interval: BillingInterval.Every30Days,
       trialDays: 14,
       lineItems: [
         {
@@ -46,7 +43,6 @@ const shopify = shopifyApp({
     "scale": {
       amount: 10.0,
       currencyCode: "USD",
-      interval: BillingInterval.Every30Days,
       trialDays: 14,
       lineItems: [
         {
@@ -60,7 +56,6 @@ const shopify = shopifyApp({
     "unlimited": {
       amount: 15.0,
       currencyCode: "USD",
-      interval: BillingInterval.Every30Days,
       trialDays: 14,
       lineItems: [
         {
@@ -78,7 +73,6 @@ const shopify = shopifyApp({
 });
 
 export default shopify;
-export { BillingInterval, BillingReplacementBehavior };
 export const apiVersion = ApiVersion.October25;
 export const addDocumentResponseHeaders = shopify.addDocumentResponseHeaders;
 export const authenticate = shopify.authenticate;
