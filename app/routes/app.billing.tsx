@@ -103,7 +103,7 @@ export default function Billing() {
       description: "Ideal for stores just starting with bundles.",
       price: 5,
       features: [
-        "Up to £100 bundle revenue/mo",
+        "Up to $1,000 bundle revenue/mo",
         "Classic Pick & Mix Bundles",
         "Volume Discounts",
         "Standard Customization",
@@ -116,7 +116,7 @@ export default function Billing() {
       description: "Perfect for growing stores scaling their sales.",
       price: 10,
       features: [
-        "Up to £5000 bundle revenue/mo",
+        "Up to $50,000 bundle revenue/mo",
         "Everything in Starter",
         "Premium Buy All (PDP) Bundles",
         "Advanced Branding",
@@ -210,7 +210,7 @@ export default function Billing() {
                       ✅ Subscription Active
                     </h3>
                     <p style={{ fontSize: "14px", color: "#6B7280", margin: "0" }}>
-                      Next billing: £{subscription && subscription.planName !== "free" ?
+                      Next billing: ${subscription && subscription.planName !== "free" ?
                         subscription.planName === "kickstart_koala" ? "5" :
                         subscription.planName === "scale_koala" ? "10" : "15"
                       : "0"} on {formatDate(subscription.billingOn)}
@@ -259,7 +259,7 @@ export default function Billing() {
                 <p style={{ fontSize: "14px", color: "#6B7280", marginBottom: "24px", minHeight: "40px" }}>{plan.description}</p>
                 
                 <div style={{ marginBottom: "32px" }}>
-                  <span style={{ fontSize: "36px", fontWeight: "800", color: "#111827" }}>£{plan.price}</span>
+                  <span style={{ fontSize: "36px", fontWeight: "800", color: "#111827" }}>${plan.price}</span>
                   <span style={{ fontSize: "14px", color: "#9CA3AF" }}> / month</span>
                 </div>
 
@@ -317,7 +317,7 @@ export default function Billing() {
         </div>
 
         <p style={{ textAlign: "center", marginTop: "80px", color: "#9CA3AF", fontSize: "12px" }}>
-          All charges are billed in GBP. Prices shown are monthly. Terms and conditions apply.
+          All charges are billed in USD. Prices shown are monthly. Terms and conditions apply.
         </p>
 
       </div>
