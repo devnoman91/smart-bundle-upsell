@@ -46,11 +46,18 @@ export async function getCurrentPlan(request: Request): Promise<SubscriptionInfo
       console.log("[getCurrentPlan] Plan", planName, "status:", subscription?.status);
 
       if (subscription?.status === "ACTIVE" || subscription?.status === "PENDING") {
+        // Calculate trial end date: createdAt + trialDays
+        let trialEndsAt = null;
+        if (subscription.createdAt && subscription.trialDays) {
+          const created = new Date(subscription.createdAt);
+          trialEndsAt = new Date(created.getTime() + subscription.trialDays * 24 * 60 * 60 * 1000);
+        }
+
         activePlan = {
           planName: planName as PlanName,
           status: subscription.status.toLowerCase() as any,
-          trialEndsAt: subscription.trialEndsAt ? new Date(subscription.trialEndsAt) : null,
-          billingOn: subscription.billingOn ? new Date(subscription.billingOn) : null,
+          trialEndsAt,
+          billingOn: subscription.currentPeriodEnd ? new Date(subscription.currentPeriodEnd) : null,
         };
         console.log("[getCurrentPlan] Found active plan:", activePlan);
         break;
