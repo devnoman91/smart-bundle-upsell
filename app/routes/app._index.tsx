@@ -181,11 +181,8 @@ export default function Index() {
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "16px" }}>
             {/* Classic Pick & Mix */}
             <div style={{ ...cardStyle, backgroundColor: "#fff" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "12px" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                  <h3 style={{ margin: 0, fontSize: "16px", fontWeight: "600", color: "#000" }}>Classic Pick & Mix</h3>
-                  <span style={{ backgroundColor: "#fef3c7", color: "#92400e", padding: "2px 8px", borderRadius: "4px", fontSize: "11px", fontWeight: "500" }}>Popular</span>
-                </div>
+              <div style={{ marginBottom: "12px" }}>
+                <h3 style={{ margin: 0, fontSize: "16px", fontWeight: "600", color: "#000" }}>Classic Pick & Mix</h3>
               </div>
               <p style={{ color: "#555", fontSize: "13px", fontWeight: "300", margin: "0 0 8px 0" }}>
                 Empower your customers to curate their own collections and save.
@@ -197,11 +194,8 @@ export default function Index() {
 
             {/* Premium Buy All */}
             <div style={{ ...cardStyle, backgroundColor: "#fff" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "12px" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                  <h3 style={{ margin: 0, fontSize: "16px", fontWeight: "600", color: "#000" }}>Premium Buy All</h3>
-                  <span style={{ backgroundColor: "#ecfdf5", color: "#065f46", padding: "2px 8px", borderRadius: "4px", fontSize: "11px", fontWeight: "500" }}>Best Value</span>
-                </div>
+              <div style={{ marginBottom: "12px" }}>
+                <h3 style={{ margin: 0, fontSize: "16px", fontWeight: "600", color: "#000" }}>Premium Buy All</h3>
               </div>
               <p style={{ color: "#555", fontSize: "13px", fontWeight: "300", margin: "0 0 8px 0" }}>
                 A high-conversion 'Bundle & Save' layout for your product pages.
@@ -375,17 +369,7 @@ export default function Index() {
           </Link>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "400px", gap: "24px" }}>
-          <img
-            src="/images/empty-bundles.png"
-            alt="Empty bundles illustration"
-            style={{
-              maxWidth: "100%",
-              height: "auto",
-              maxHeight: "280px",
-              objectFit: "contain",
-            }}
-          />
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "200px", gap: "24px" }}>
           <div style={{ textAlign: "center" }}>
             <p style={{ fontFamily: "'Jost'", fontWeight: "300", fontSize: "14px", lineHeight: "100%", letterSpacing: "0%", color: "#000", margin: "0 0 8px 0" }}>
               You don&apos;t have any bundles yet.
