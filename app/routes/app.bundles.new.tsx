@@ -4,7 +4,7 @@ import type {
   LoaderFunctionArgs,
 } from "react-router";
 import { redirect } from "react-router";
-import { useActionData, useSubmit, useLoaderData, Link } from "react-router";
+import { useActionData, useSubmit, useLoaderData, Link, useRouteError } from "react-router";
 import { useState, useEffect } from "react";
 import { authenticate } from "../shopify.server";
 import { BundleService } from "../services/bundle.server";
@@ -872,6 +872,10 @@ export default function NewBundle() {
       </div>
     </div>
   );
+}
+
+export function ErrorBoundary() {
+  return boundary.error(useRouteError());
 }
 
 export const headers: HeadersFunction = (headersArgs) => {
