@@ -168,9 +168,14 @@ export async function requireActiveSubscription(shop: string) {
     where: { shop },
   });
 
+  console.log("[requireActiveSubscription] Shop:", shop);
+  console.log("[requireActiveSubscription] Subscription from DB:", subscription);
+
   if (!subscription || (subscription.status !== "active" && subscription.status !== "pending")) {
+    console.log("[requireActiveSubscription] No active subscription - redirecting to billing");
     throw redirect("/app/billing");
   }
 
+  console.log("[requireActiveSubscription] Subscription allowed");
   return subscription;
 }
