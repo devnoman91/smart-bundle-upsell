@@ -1,6 +1,6 @@
 import React from "react";
 import type { HeadersFunction, LoaderFunctionArgs } from "react-router";
-import { useLoaderData, Link } from "react-router";
+import { useLoaderData, Link, useRouteError } from "react-router";
 import { authenticate } from "../shopify.server";
 import { boundary } from "@shopify/shopify-app-react-router/server";
 import prisma from "../db.server";
@@ -155,18 +155,6 @@ export default function Index() {
                 >
                   Add to Theme
                 </a>
-                <a
-                  href="/app/bundles"
-                  style={buttonStyle}
-                  onMouseEnter={(e) => {
-                    (e.currentTarget as HTMLElement).style.backgroundColor = "#333";
-                  }}
-                  onMouseLeave={(e) => {
-                    (e.currentTarget as HTMLElement).style.backgroundColor = "#000";
-                  }}
-                >
-                  Create Your First Bundle
-                </a>
               </div>
             </div>
             <button
@@ -186,42 +174,59 @@ export default function Index() {
         </div>
       )}
 
-      {/* Two Column Layout */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "24px", marginBottom: "24px" }}>
-        {/* New Feature Card */}
-        {showNewFeature && (
-          <div style={cardStyle}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "16px" }}>
-              <h3 style={{ margin: 0, fontSize: "18px", fontWeight: "400", color: "#000" }}>
-                New Feature: Quantity Discounts!
-              </h3>
-              <button
-                onClick={() => setShowNewFeature(false)}
-                style={closeButtonStyle}
-                aria-label="Dismiss"
-                onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLElement).style.backgroundColor = "#444";
-                }}
-                onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLElement).style.backgroundColor = "#666";
-                }}
-              >
-                ✕
-              </button>
+      {/* Bundle Types Grid */}
+      {showNewFeature && (
+        <div style={{ marginBottom: "24px" }}>
+          <h2 style={{ fontSize: "20px", fontWeight: "600", color: "#000", marginBottom: "16px" }}>Bundle Types</h2>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "16px" }}>
+            {/* Classic Pick & Mix */}
+            <div style={{ ...cardStyle, backgroundColor: "#fff" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "12px" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                  <h3 style={{ margin: 0, fontSize: "16px", fontWeight: "600", color: "#000" }}>Classic Pick & Mix</h3>
+                  <span style={{ backgroundColor: "#fef3c7", color: "#92400e", padding: "2px 8px", borderRadius: "4px", fontSize: "11px", fontWeight: "500" }}>Popular</span>
+                </div>
+              </div>
+              <p style={{ color: "#555", fontSize: "13px", fontWeight: "300", margin: "0 0 8px 0" }}>
+                Empower your customers to curate their own collections and save.
+              </p>
+              <p style={{ color: "#888", fontSize: "12px", fontWeight: "300", margin: "0" }}>
+                Dynamic selection with automated discounts
+              </p>
             </div>
-            <p style={{ color: "#555", fontSize: "14px", fontWeight: "300", marginBottom: "12px", margin: "0 0 12px 0" }}>
-              We have just released quantity-based discounts, allowing you to offer tiered pricing that encourages customers to buy more units of your best-selling products.
-            </p>
-            <p style={{ color: "#555", fontSize: "14px", fontWeight: "300", marginBottom: "12px", margin: "0 0 12px 0" }}>
-              Our goal is to help you boost your conversion rates. If you have any suggestions for new features, please reach out via the support channel in your Shopify account.
-            </p>
-            <p style={{ color: "#555", fontSize: "14px", margin: "0" }}>
-              Stay tuned for more updates as we continue to build the most premium bundle experience for your store.
-            </p>
-          </div>
-        )}
 
-        {/* Your Plan Card */}
+            {/* Premium Buy All */}
+            <div style={{ ...cardStyle, backgroundColor: "#fff" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "12px" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                  <h3 style={{ margin: 0, fontSize: "16px", fontWeight: "600", color: "#000" }}>Premium Buy All</h3>
+                  <span style={{ backgroundColor: "#ecfdf5", color: "#065f46", padding: "2px 8px", borderRadius: "4px", fontSize: "11px", fontWeight: "500" }}>Best Value</span>
+                </div>
+              </div>
+              <p style={{ color: "#555", fontSize: "13px", fontWeight: "300", margin: "0 0 8px 0" }}>
+                A high-conversion 'Bundle & Save' layout for your product pages.
+              </p>
+              <p style={{ color: "#888", fontSize: "12px", fontWeight: "300", margin: "0" }}>
+                Seamless one-click upsell experience
+              </p>
+            </div>
+
+            {/* Volume Discount */}
+            <div style={{ ...cardStyle, backgroundColor: "#fff" }}>
+              <h3 style={{ margin: "0 0 12px 0", fontSize: "16px", fontWeight: "600", color: "#000" }}>Volume Discount</h3>
+              <p style={{ color: "#555", fontSize: "13px", fontWeight: "300", margin: "0 0 8px 0" }}>
+                Increase your AOV by rewarding customers for larger purchases.
+              </p>
+              <p style={{ color: "#888", fontSize: "12px", fontWeight: "300", margin: "0" }}>
+                The more they buy, the more they save
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Your Plan Card */}
+      <div style={{ marginBottom: "24px" }}>
         {showYourPlan && (
           <div style={cardStyle}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "16px" }}>
@@ -394,6 +399,10 @@ export default function Index() {
     </div>
     </div>
   );
+}
+
+export function ErrorBoundary() {
+  return boundary.error(useRouteError());
 }
 
 export const headers: HeadersFunction = (headersArgs) => {

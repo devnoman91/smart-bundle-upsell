@@ -3,7 +3,7 @@ import type {
   LoaderFunctionArgs,
   HeadersFunction,
 } from "react-router";
-import { redirect, useLoaderData, useActionData, useSubmit, Link } from "react-router";
+import { redirect, useLoaderData, useActionData, useSubmit, Link, useRouteError } from "react-router";
 import { useState, useEffect } from "react";
 import { authenticate } from "../shopify.server";
 import { BundleService } from "../services/bundle.server";
@@ -18,8 +18,12 @@ import { useToast } from "../hooks/useToast";
  */
 export const loader = async ({ request, params }: LoaderFunctionArgs) => {
   try {
-    await authenticate.admin(request);
-    await requireActiveSubscription(request);
+    const { session } = await authenticate.admin(request);
+    if (!session?.shop) {
+      throw new Error("No shop found");
+    }
+
+    await requireActiveSubscription(session.shop);
 
     const bundleId = params.id ? decodeURIComponent(params.id) : undefined;
     return { bundleId };
@@ -594,6 +598,10 @@ export default function EditBundle() {
       </div>
     </div>
   );
+}
+
+export function ErrorBoundary() {
+  return boundary.error(useRouteError());
 }
 
 export const headers: HeadersFunction = (headersArgs) => {

@@ -22,8 +22,12 @@ const bundleTypeNames: Record<string, string> = {
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   try {
-    await authenticate.admin(request);
-    await requireActiveSubscription(request);
+    const { session } = await authenticate.admin(request);
+    if (!session?.shop) {
+      throw new Error("No shop found");
+    }
+
+    await requireActiveSubscription(session.shop);
 
     const url = new URL(request.url);
     const selectedType = url.searchParams.get("type") || "classic";

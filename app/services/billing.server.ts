@@ -163,15 +163,9 @@ export async function cancelPlan(request: Request): Promise<void> {
  */
 import { redirect } from "react-router";
 
-export async function requireActiveSubscription(request: Request) {
-  const { session } = await authenticate.admin(request);
-  
-  if (!session?.shop) {
-    throw new Error("No shop session found");
-  }
-
+export async function requireActiveSubscription(shop: string) {
   const subscription = await prisma.subscription.findUnique({
-    where: { shop: session.shop },
+    where: { shop },
   });
 
   if (!subscription || (subscription.status !== "active" && subscription.status !== "pending")) {
