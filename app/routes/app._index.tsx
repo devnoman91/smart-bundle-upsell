@@ -11,35 +11,6 @@ import { migrateBrandingDefinitions } from "../services/setup.server";
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { session, admin } = await authenticate.admin(request);
 
-  // Fetch published theme ID for app embed
-  let themeId: string | null = null;
-  if (admin) {
-    try {
-      const response = await admin.graphql(`
-        query {
-          themes(first: 1, roles: MAIN) {
-            edges {
-              node {
-                id
-                name
-              }
-            }
-          }
-        }
-      `);
-      const data = await response.json();
-      if (data.data?.themes?.edges?.[0]?.node?.id) {
-        // Extract numeric ID from "gid://shopify/Theme/123456789"
-        themeId = data.data.themes.edges[0].node.id.split("/").pop() || null;
-        console.log("[THEME] Successfully fetched theme ID:", themeId, "Theme name:", data.data.themes.edges[0].node.name);
-      } else {
-        console.warn("[THEME] No theme found in response:", data);
-      }
-    } catch (error) {
-      console.warn("[THEME] Error fetching theme ID:", error instanceof Error ? error.message : error);
-    }
-  }
-
   // Ensure cart transform is enabled for this store
   if (admin) {
     try {
@@ -75,12 +46,17 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     console.warn("Error reading subscription:", error);
   }
 
-  return { planInfo, shop: session?.shop, themeId };
+  return { planInfo, shop: session?.shop };
 };
 
 export default function Index() {
-  const { planInfo, shop, themeId } = useLoaderData<typeof loader>();
+  const { planInfo, shop } = useLoaderData<typeof loader>();
   const { showSuccess, showError } = useToast();
+
+  // App embed deep link configuration
+  const API_KEY = "9a942b8efd57649ca02db0708024b8cc";
+  const EMBED_HANDLE = "app_embed";
+  const appEmbedDeepLink = `https://${shop}/admin/themes/current/editor?context=apps&activateAppId=${API_KEY}/${EMBED_HANDLE}`;
   const [showNewFeature, setShowNewFeature] = React.useState(true);
   const [showYourPlan, setShowYourPlan] = React.useState(true);
   const [showOnboarding, setShowOnboarding] = React.useState(true);
@@ -165,11 +141,11 @@ export default function Index() {
               </p>
               <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
                 <a
-                  href={themeId ? `https://admin.shopify.com/store/${shop}/themes/${themeId}/editor?context=apps` : `https://admin.shopify.com/store/${shop}/themes`}
+                  href={appEmbedDeepLink}
                   target="_blank"
                   rel="noopener noreferrer"
                   style={buttonStyle}
-                  title={themeId ? "Go to theme editor" : "Open themes page to find your theme ID"}
+                  title="Activate app embed in theme editor"
                   onMouseEnter={(e) => {
                     (e.currentTarget as HTMLElement).style.backgroundColor = "#333";
                   }}
@@ -177,7 +153,7 @@ export default function Index() {
                     (e.currentTarget as HTMLElement).style.backgroundColor = "#000";
                   }}
                 >
-                  {themeId ? "Add to Theme" : "Go to Themes"}
+                  Add to Theme
                 </a>
                 <a
                   href="/app/bundles"
