@@ -11,7 +11,6 @@ import { useEffect, useState } from "react";
  * Fetches all bundles from Shopify metaobjects
  */
 export const loader = async ({ request }: LoaderFunctionArgs) => {
-
   try {
     const { admin, session } = await authenticate.admin(request);
     if (!session?.shop) {
@@ -24,6 +23,10 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 
     return { bundles };
   } catch (error) {
+    // Let Response errors (302 redirects) bubble up to framework
+    if (error instanceof Response) {
+      throw error;
+    }
     const msg = error instanceof Error ? error.message : String(error);
     console.error("[BUNDLES LIST LOADER] ✗ Error:", msg);
     // Return empty array on error so page still loads

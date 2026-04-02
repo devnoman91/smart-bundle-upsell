@@ -29,16 +29,8 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     const selectedType = url.searchParams.get("type") || "classic";
     return { selectedType };
   } catch (error) {
-    // Handle expired session tokens - return 401 with retry header
+    // Let Response errors (302 redirects) bubble up to framework
     if (error instanceof Response) {
-      if (error.status === 401) {
-        return new Response("Session token expired", {
-          status: 401,
-          headers: {
-            "X-Shopify-Retry-Invalid-Session-Request": "true",
-          },
-        });
-      }
       throw error;
     }
     console.error("[BUNDLE NEW LOADER] Auth failed:", error);
@@ -125,16 +117,8 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     await bundleService.createBundle(bundleData);
     return redirect(`/app/bundles`);
   } catch (error) {
-    // Handle expired session tokens - return 401 with retry header
+    // Let Response errors (302 redirects) bubble up to framework
     if (error instanceof Response) {
-      if (error.status === 401) {
-        return new Response("Session token expired", {
-          status: 401,
-          headers: {
-            "X-Shopify-Retry-Invalid-Session-Request": "true",
-          },
-        });
-      }
       throw error;
     }
     const msg = error instanceof Error ? error.message : String(error);
