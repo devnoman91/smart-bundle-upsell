@@ -11,6 +11,31 @@ import { migrateBrandingDefinitions } from "../services/setup.server";
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { session, admin } = await authenticate.admin(request);
 
+  // Fetch published theme ID for app embed
+  let themeId: string | null = null;
+  if (admin) {
+    try {
+      const response = await admin.graphql(`
+        query {
+          themes(first: 1, roles: MAIN) {
+            edges {
+              node {
+                id
+              }
+            }
+          }
+        }
+      `);
+      const data = await response.json();
+      if (data.data?.themes?.edges?.[0]?.node?.id) {
+        // Extract numeric ID from "gid://shopify/Theme/123456789"
+        themeId = data.data.themes.edges[0].node.id.split("/").pop() || null;
+      }
+    } catch (error) {
+      console.warn("[THEME] Error fetching theme ID:", error);
+    }
+  }
+
   // Ensure cart transform is enabled for this store
   if (admin) {
     try {
@@ -46,11 +71,11 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     console.warn("Error reading subscription:", error);
   }
 
-  return { planInfo, shop: session?.shop };
+  return { planInfo, shop: session?.shop, themeId };
 };
 
 export default function Index() {
-  const { planInfo, shop } = useLoaderData<typeof loader>();
+  const { planInfo, shop, themeId } = useLoaderData<typeof loader>();
   const { showSuccess, showError } = useToast();
   const [showNewFeature, setShowNewFeature] = React.useState(true);
   const [showYourPlan, setShowYourPlan] = React.useState(true);
@@ -136,7 +161,7 @@ export default function Index() {
               </p>
               <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
                 <a
-                  href={`https://admin.shopify.com${shop ? `/store/${shop}` : ""}/themes`}
+                  href={themeId ? `https://admin.shopify.com/store/${shop}/themes/${themeId}/editor?context=apps` : `https://admin.shopify.com/store/${shop}/themes`}
                   target="_blank"
                   rel="noopener noreferrer"
                   style={buttonStyle}
@@ -147,7 +172,7 @@ export default function Index() {
                     (e.currentTarget as HTMLElement).style.backgroundColor = "#000";
                   }}
                 >
-                  App Embed
+                  Add to Theme
                 </a>
                 <a
                   href="/app/bundles"
