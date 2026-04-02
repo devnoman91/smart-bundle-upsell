@@ -21,6 +21,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
             edges {
               node {
                 id
+                name
               }
             }
           }
@@ -30,9 +31,12 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
       if (data.data?.themes?.edges?.[0]?.node?.id) {
         // Extract numeric ID from "gid://shopify/Theme/123456789"
         themeId = data.data.themes.edges[0].node.id.split("/").pop() || null;
+        console.log("[THEME] Successfully fetched theme ID:", themeId, "Theme name:", data.data.themes.edges[0].node.name);
+      } else {
+        console.warn("[THEME] No theme found in response:", data);
       }
     } catch (error) {
-      console.warn("[THEME] Error fetching theme ID:", error);
+      console.warn("[THEME] Error fetching theme ID:", error instanceof Error ? error.message : error);
     }
   }
 
@@ -165,6 +169,7 @@ export default function Index() {
                   target="_blank"
                   rel="noopener noreferrer"
                   style={buttonStyle}
+                  title={themeId ? "Go to theme editor" : "Open themes page to find your theme ID"}
                   onMouseEnter={(e) => {
                     (e.currentTarget as HTMLElement).style.backgroundColor = "#333";
                   }}
@@ -172,7 +177,7 @@ export default function Index() {
                     (e.currentTarget as HTMLElement).style.backgroundColor = "#000";
                   }}
                 >
-                  Add to Theme
+                  {themeId ? "Add to Theme" : "Go to Themes"}
                 </a>
                 <a
                   href="/app/bundles"
