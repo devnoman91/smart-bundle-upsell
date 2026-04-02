@@ -34,17 +34,21 @@ export async function getCurrentPlan(request: Request): Promise<SubscriptionInfo
   for (const planName of plans) {
     try {
       console.log("[getCurrentPlan] Checking plan:", planName);
-      const subscription = await billing.check({
+      const response = await billing.check({
         plan: planName,
         isTest: process.env.NODE_ENV !== "production",
       });
 
+      console.log("[getCurrentPlan] Plan", planName, "response:", JSON.stringify(response, null, 2));
+
+      // Shopify returns appSubscriptions array, get the first active subscription
+      const subscription = response?.appSubscriptions?.[0];
       console.log("[getCurrentPlan] Plan", planName, "status:", subscription?.status);
 
-      if (subscription?.status === "active" || subscription?.status === "pending") {
+      if (subscription?.status === "ACTIVE" || subscription?.status === "PENDING") {
         activePlan = {
           planName: planName as PlanName,
-          status: subscription.status as any,
+          status: subscription.status.toLowerCase() as any,
           trialEndsAt: subscription.trialEndsAt ? new Date(subscription.trialEndsAt) : null,
           billingOn: subscription.billingOn ? new Date(subscription.billingOn) : null,
         };
