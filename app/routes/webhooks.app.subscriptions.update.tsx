@@ -3,12 +3,15 @@ import { authenticate } from "../shopify.server";
 import prisma from "../db.server";
 
 export const action = async ({ request }: ActionFunctionArgs) => {
+  console.log("[WEBHOOK START] app.subscriptions.update webhook received");
+  console.log("[WEBHOOK] Request headers:", request.headers);
+
   const { shop, topic, payload } = await authenticate.webhook(request);
 
-  console.log("[Webhook] app.subscriptions.update received");
-  console.log("[Webhook] Shop:", shop);
-  console.log("[Webhook] Topic:", topic);
-  console.log("[Webhook] Payload:", JSON.stringify(payload, null, 2));
+  console.log("[WEBHOOK] Authenticated webhook");
+  console.log("[WEBHOOK] Shop:", shop);
+  console.log("[WEBHOOK] Topic:", topic);
+  console.log("[WEBHOOK] Payload:", JSON.stringify(payload, null, 2));
 
   // The webhook payload contains subscription information
   // Example payload structure:
@@ -46,7 +49,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       create: {
         shop,
         planName: appSubscription.name || "free",
-        status: appSubscription.status || "active",
+        status: (appSubscription.status || "active").toLowerCase(),
         trialEndsAt: appSubscription.trialEndsAt
           ? new Date(appSubscription.trialEndsAt)
           : null,
@@ -56,7 +59,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       },
       update: {
         planName: appSubscription.name || "free",
-        status: appSubscription.status || "active",
+        status: (appSubscription.status || "active").toLowerCase(),
         trialEndsAt: appSubscription.trialEndsAt
           ? new Date(appSubscription.trialEndsAt)
           : null,
