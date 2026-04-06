@@ -112,11 +112,12 @@ export async function requestPlan(
 
   console.log("[requestPlan] Shop found:", session.shop);
 
-  // Get return URL - use SHOPIFY_APP_URL from env, fallback to request.url origin
-  const appUrl = process.env.SHOPIFY_APP_URL || new URL(request.url).origin;
-  const returnUrl = new URL("/app/billing", appUrl).toString();
+  // Construct return URL in Shopify admin store format
+  // Format: https://admin.shopify.com/store/{shop}/apps/{app-handle}/app/billing
+  const shopName = session.shop.replace(".myshopify.com", "");
+  const returnUrl = `https://admin.shopify.com/store/${shopName}/apps/smart-bundle-upsell-3/app/billing`;
 
-  console.log("[requestPlan] App URL:", appUrl);
+  console.log("[requestPlan] Shop name:", shopName);
   console.log("[requestPlan] Return URL:", returnUrl);
   console.log("[requestPlan] Calling shopify.billing.request()...");
 
