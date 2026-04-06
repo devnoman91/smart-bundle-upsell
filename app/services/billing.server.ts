@@ -36,7 +36,7 @@ export async function getCurrentPlan(request: Request): Promise<SubscriptionInfo
       console.log("[getCurrentPlan] Checking plan:", planName);
       const response = await billing.check({
         plan: planName,
-        isTest: process.env.NODE_ENV !== "production",
+        isTest: true,
       });
 
       console.log("[getCurrentPlan] Plan", planName, "response:", JSON.stringify(response, null, 2));
@@ -125,7 +125,7 @@ export async function requestPlan(
   // It returns Promise<never> and handles the redirect internally
   return await billing.request({
     plan: planName,
-    isTest: process.env.NODE_ENV !== "production",
+    isTest: true,
     returnUrl: returnUrl.toString(),
   });
 }
