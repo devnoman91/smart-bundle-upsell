@@ -9,19 +9,14 @@ import { useToast } from "../hooks/useToast";
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   console.log("[BILLING LOADER] Starting...");
   await authenticate.admin(request);
-  const url = new URL(request.url);
-  const justSubscribed = url.searchParams.get("success") === "true";
-
-  console.log("[BILLING LOADER] justSubscribed:", justSubscribed);
-  console.log("[BILLING LOADER] URL:", request.url);
 
   try {
     const subscription = await getCurrentPlan(request);
     console.log("[BILLING LOADER] Got subscription:", subscription);
-    return { subscription, justSubscribed };
+    return { subscription, justSubscribed: false };
   } catch (error) {
     console.error("[BILLING LOADER] Error loading subscription:", error);
-    return { subscription: null, justSubscribed };
+    return { subscription: null, justSubscribed: false };
   }
 };
 

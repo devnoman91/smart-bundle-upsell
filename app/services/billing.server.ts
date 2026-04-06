@@ -114,11 +114,10 @@ export async function requestPlan(
 
   // Get return URL - use SHOPIFY_APP_URL from env, fallback to request.url origin
   const appUrl = process.env.SHOPIFY_APP_URL || new URL(request.url).origin;
-  const returnUrl = new URL("/app/billing", appUrl);
-  returnUrl.searchParams.set("success", "true");
+  const returnUrl = new URL("/app/billing", appUrl).toString();
 
   console.log("[requestPlan] App URL:", appUrl);
-  console.log("[requestPlan] Return URL:", returnUrl.toString());
+  console.log("[requestPlan] Return URL:", returnUrl);
   console.log("[requestPlan] Calling shopify.billing.request()...");
 
   // billing.request() redirects and throws - don't wrap in try-catch!
@@ -126,7 +125,7 @@ export async function requestPlan(
   return await billing.request({
     plan: planName,
     isTest: true,
-    returnUrl: returnUrl.toString(),
+    returnUrl: returnUrl,
   });
 }
 
