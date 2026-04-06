@@ -170,7 +170,7 @@ export async function cancelPlan(request: Request): Promise<void> {
 
 /**
  * Ensures the shop has an active subscription.
- * Redirects to the billing page if no active plan is found.
+ * First checks the database, then redirects to billing if no active plan is found.
  */
 import { redirect } from "react-router";
 
@@ -182,25 +182,25 @@ export async function requireActiveSubscription(shop: string) {
       where: { shop },
     });
 
-    console.log("[requireActiveSubscription] Found subscription:", JSON.stringify(subscription, null, 2));
+    console.log("[requireActiveSubscription] Database subscription:", JSON.stringify(subscription, null, 2));
 
     if (!subscription) {
-      console.log("[requireActiveSubscription] No subscription record found in DB - redirecting");
+      console.log("[requireActiveSubscription] No subscription in DB - redirecting to billing");
       throw redirect("/app/billing");
     }
 
     if (subscription.status !== "active" && subscription.status !== "pending") {
-      console.log("[requireActiveSubscription] Subscription status is", subscription.status, "- redirecting");
+      console.log("[requireActiveSubscription] Subscription status is", subscription.status, "- redirecting to billing");
       throw redirect("/app/billing");
     }
 
-    console.log("[requireActiveSubscription] ✅ Active subscription found - allowing access");
+    console.log("[requireActiveSubscription] ✅ Active subscription found");
     return subscription;
   } catch (error) {
     if (error instanceof Response) {
       throw error;
     }
-    console.error("[requireActiveSubscription] Error querying database:", error);
+    console.error("[requireActiveSubscription] Error:", error);
     throw redirect("/app/billing");
   }
 }
