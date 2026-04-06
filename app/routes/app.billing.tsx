@@ -7,15 +7,20 @@ import { getCurrentPlan, requestPlan, cancelPlan } from "../services/billing.ser
 import { useToast } from "../hooks/useToast";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
+  console.log("[BILLING LOADER] Starting...");
   await authenticate.admin(request);
   const url = new URL(request.url);
   const justSubscribed = url.searchParams.get("success") === "true";
 
+  console.log("[BILLING LOADER] justSubscribed:", justSubscribed);
+  console.log("[BILLING LOADER] URL:", request.url);
+
   try {
     const subscription = await getCurrentPlan(request);
+    console.log("[BILLING LOADER] Got subscription:", subscription);
     return { subscription, justSubscribed };
   } catch (error) {
-    console.error("Error loading subscription:", error);
+    console.error("[BILLING LOADER] Error loading subscription:", error);
     return { subscription: null, justSubscribed };
   }
 };
@@ -80,11 +85,6 @@ export default function Billing() {
   };
 
   const trialDaysLeft = getTrialDaysRemaining();
-  const trialColor = trialDaysLeft === null ? null :
-    trialDaysLeft > 7 ? '#10B981' :
-    trialDaysLeft > 3 ? '#F59E0B' :
-    '#EF4444';
-
   const trialProgress = trialDaysLeft === null ? 0 : Math.min((14 - trialDaysLeft) / 14 * 100, 100);
 
   React.useEffect(() => {
@@ -195,13 +195,13 @@ export default function Billing() {
 
         {/* Trial Countdown Banner */}
         {subscription?.status === "active" || subscription?.status === "pending" ? (
-          <div style={{ background: "#F0FFFE", border: `2px solid ${trialColor}`, borderRadius: "12px", padding: "24px", marginBottom: "48px" }}>
+          <div style={{ background: "#F3F4F6", border: "2px solid #E5E7EB", borderRadius: "12px", padding: "24px", marginBottom: "48px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
               <div>
                 {trialDaysLeft !== null && trialDaysLeft > 0 ? (
                   <div>
                     <h3 style={{ fontSize: "18px", fontWeight: "700", color: "#111827", margin: "0 0 4px 0" }}>
-                      ⏱️ Trial Active: {trialDaysLeft} day{trialDaysLeft !== 1 ? 's' : ''} remaining
+                      Trial Active: {trialDaysLeft} day{trialDaysLeft !== 1 ? 's' : ''} remaining
                     </h3>
                     <p style={{ fontSize: "14px", color: "#6B7280", margin: "0" }}>
                       Trial expires: {formatDate(subscription.trialEndsAt)}
@@ -210,7 +210,7 @@ export default function Billing() {
                 ) : (
                   <div>
                     <h3 style={{ fontSize: "18px", fontWeight: "700", color: "#111827", margin: "0 0 4px 0" }}>
-                      ✅ Subscription Active
+                      Subscription Active
                     </h3>
                     <p style={{ fontSize: "14px", color: "#6B7280", margin: "0" }}>
                       Next billing: ${subscription && subscription.planName !== "free" ?
@@ -221,15 +221,12 @@ export default function Billing() {
                   </div>
                 )}
               </div>
-              <div style={{ fontSize: "24px" }}>
-                {trialDaysLeft !== null && trialDaysLeft > 0 ? "🎉" : "🎯"}
-              </div>
             </div>
 
             {trialDaysLeft !== null && trialDaysLeft > 0 && (
               <div style={{ background: "#E5E7EB", borderRadius: "8px", height: "8px", overflow: "hidden" }}>
                 <div style={{
-                  background: trialColor,
+                  background: "#111827",
                   height: "100%",
                   width: `${trialProgress}%`,
                   transition: "width 0.3s ease"
@@ -268,8 +265,7 @@ export default function Billing() {
 
                 <div style={{ marginBottom: "32px", display: "flex", flexDirection: "column", gap: "12px" }}>
                   {plan.features.map((f, i) => (
-                    <div key={i} style={{ display: "flex", gap: "10px", alignItems: "center", fontSize: "14px", color: "#4B5563" }}>
-                      <svg width="16" height="16" viewBox="0 0 20 20" fill="#111827"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
+                    <div key={i} style={{ fontSize: "14px", color: "#4B5563" }}>
                       {f}
                     </div>
                   ))}
@@ -278,7 +274,7 @@ export default function Billing() {
                 {isCurrent ? (
                   <Form method="post">
                     <input type="hidden" name="intent" value="cancel" />
-                    <button type="submit" style={{ ...buttonStyle, backgroundColor: "#EF4444" }}>
+                    <button type="submit" style={{ ...buttonStyle, backgroundColor: "#374151" }}>
                       Cancel Subscription
                     </button>
                   </Form>
