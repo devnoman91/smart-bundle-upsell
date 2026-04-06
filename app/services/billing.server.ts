@@ -175,18 +175,32 @@ export async function cancelPlan(request: Request): Promise<void> {
 import { redirect } from "react-router";
 
 export async function requireActiveSubscription(shop: string) {
-  const subscription = await prisma.subscription.findUnique({
-    where: { shop },
-  });
+  console.log("[requireActiveSubscription] Checking subscription for shop:", shop);
 
-  console.log("[requireActiveSubscription] Shop:", shop);
-  console.log("[requireActiveSubscription] Subscription from DB:", subscription);
+  try {
+    const subscription = await prisma.subscription.findUnique({
+      where: { shop },
+    });
 
-  if (!subscription || (subscription.status !== "active" && subscription.status !== "pending")) {
-    console.log("[requireActiveSubscription] No active subscription - redirecting to billing");
+    console.log("[requireActiveSubscription] Found subscription:", JSON.stringify(subscription, null, 2));
+
+    if (!subscription) {
+      console.log("[requireActiveSubscription] No subscription record found in DB - redirecting");
+      throw redirect("/app/billing");
+    }
+
+    if (subscription.status !== "active" && subscription.status !== "pending") {
+      console.log("[requireActiveSubscription] Subscription status is", subscription.status, "- redirecting");
+      throw redirect("/app/billing");
+    }
+
+    console.log("[requireActiveSubscription] ✅ Active subscription found - allowing access");
+    return subscription;
+  } catch (error) {
+    if (error instanceof Response) {
+      throw error;
+    }
+    console.error("[requireActiveSubscription] Error querying database:", error);
     throw redirect("/app/billing");
   }
-
-  console.log("[requireActiveSubscription] Subscription allowed");
-  return subscription;
 }
