@@ -58,39 +58,6 @@ required = true
 name = "Description"
 type = "multi_line_text_field"
 
-[billing]
-required = true
-
-  [[billing.plans]]
-  name = "kickstart"
-  description = "Starter plan"
-
-    [[billing.plans.line_items]]
-    name = "Starter"
-    amount = 5.00
-    currency = "USD"
-    interval = "EVERY_30_DAYS"
-
-  [[billing.plans]]
-  name = "scale"
-  description = "Growth plan"
-
-    [[billing.plans.line_items]]
-    name = "Growth"
-    amount = 10.00
-    currency = "USD"
-    interval = "EVERY_30_DAYS"
-
-  [[billing.plans]]
-  name = "unlimited"
-  description = "Pro plan"
-
-    [[billing.plans.line_items]]
-    name = "Pro"
-    amount = 15.00
-    currency = "USD"
-    interval = "EVERY_30_DAYS"
-
 [app_proxy]
 url = "/api/bundles"
 prefix = "apps"
