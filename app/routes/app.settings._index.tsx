@@ -68,7 +68,7 @@ export default function Settings() {
               (e.currentTarget as HTMLElement).style.transform = "translateY(0)";
             }}
           >
-            <h3 style={{ margin: "0 0 8px 0", fontSize: "16px", fontWeight: "600", color: "#2563eb" }}>
+            <h3 style={{ margin: "0 0 8px 0", fontSize: "16px", fontWeight: "600", color: "#111827" }}>
               {item.title}
             </h3>
             <p style={{ margin: "0", color: "#9ca3af", fontSize: "14px" }}>

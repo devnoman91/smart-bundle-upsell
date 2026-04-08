@@ -107,9 +107,7 @@ export default function BundlesList() {
               textAlign: "center",
             }}
           >
-            <h2 style={{ margin: "0 0 8px 0", fontSize: "18px", fontWeight: "600", color: "#111827" }}>
-              No bundles yet
-            </h2>
+        
             <p style={{ margin: "0 0 24px 0", fontSize: "14px", color: "#6b7280" }}>
               Create your first bundle to start selling product combinations with discounts.
             </p>

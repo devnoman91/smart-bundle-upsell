@@ -35,6 +35,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   } catch (error) {
     // Let Response errors (302 redirects) bubble up to framework
     if (error instanceof Response) {
+      console.log("[BUNDLE NEW LOADER] Auth redirect (302):", error.status);
       throw error;
     }
     console.error("[BUNDLE NEW LOADER] Auth failed:", error);

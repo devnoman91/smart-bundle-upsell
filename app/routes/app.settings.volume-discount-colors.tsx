@@ -219,7 +219,7 @@ export default function VolumeBranding() {
               </span>
               <div style={{ flex: 1 }}>
                 <p style={{ margin: 0, fontSize: "15px", color: "#374151", lineHeight: "1.6" }}>
-                  Use this bundle if you can't use the standalone bundle, for example, to combine the bundle with subscription. Volume discount widget will be displayed below the add to cart buttons on product pages. The discount will be automatically applied at checkout. You can quickly learn how to set up this volume discount by watching our <span style={{ textDecoration: "underline", color: "#2563eb" }}>video tutorial</span>
+                  Use this bundle if you can't use the standalone bundle, for example, to combine the bundle with subscription. Volume discount widget will be displayed below the add to cart buttons on product pages. The discount will be automatically applied at checkout.
                 </p>
               </div>
               <button onClick={() => setShowBanner(false)} style={{ background: "none", border: "none", fontSize: "20px", cursor: "pointer", color: "#6b7280", padding: 0, width: "20px", height: "20px", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>×</button>
