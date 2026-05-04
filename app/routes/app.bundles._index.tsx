@@ -111,21 +111,7 @@ export default function BundlesList() {
             <p style={{ margin: "0 0 24px 0", fontSize: "14px", color: "#6b7280" }}>
               Create your first bundle to start selling product combinations with discounts.
             </p>
-            <a
-              href="/app/bundles/new"
-              style={{
-                display: "inline-block",
-                padding: "10px 16px",
-                backgroundColor: "#111827",
-                color: "white",
-                borderRadius: "6px",
-                textDecoration: "none",
-                fontSize: "14px",
-                fontWeight: "600",
-              }}
-            >
-              Create Bundle
-            </a>
+          
           </div>
         ) : (
           <div style={{ background: "#fff", borderRadius: "8px", border: "1px solid #e5e7eb", overflow: "hidden" }}>

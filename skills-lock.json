@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "skills": {
+    "shopify-app-store-review": {
+      "source": "Shopify/shopify-ai-toolkit",
+      "sourceType": "github",
+      "computedHash": "f0033bf2253d6006d4bcc35ebde819ab28c56a6ad3509a30e013a9b0ddbe1a6e"
+    }
+  }
+}
