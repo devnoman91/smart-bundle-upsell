@@ -29,7 +29,7 @@ api_version = "2026-04"
 
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
-scopes = "read_cart_transforms,write_cart_transforms,read_all_cart_transforms,read_validations,write_validations,write_checkouts,read_checkouts,read_price_rules,write_price_rules,read_discounts,write_discounts,read_discounts_allocator_functions,write_discounts_allocator_functions,read_metaobject_definitions,write_metaobject_definitions,read_metaobjects,write_metaobjects,read_product_feeds,write_product_feeds,read_products,write_products"
+scopes = "read_cart_transforms,write_cart_transforms,read_all_cart_transforms,read_metaobject_definitions,write_metaobject_definitions,read_metaobjects,write_metaobjects,read_products,write_products"
 
 [auth]
 redirect_urls = [
