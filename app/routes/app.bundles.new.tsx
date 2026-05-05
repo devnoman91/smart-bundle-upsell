@@ -98,8 +98,8 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       const tiers = JSON.parse(tiersJson);
       bundleData.configuration = {
         tiers: tiers.map((t: any) => ({
-          qty: t.qty,
-          discountPct: t.discountPct,
+          qty: parseInt(String(t.qty)) || 1,
+          discountPct: parseFloat(String(t.discountPct)) || 0,
         })),
       };
     }
@@ -147,10 +147,10 @@ export default function NewBundle() {
     description: "",
     bundleType: selectedTypeFromLoader,
     discountType: "percentage" as "percentage" | "fixed" | "none",
-    discountValue: 0,
+    discountValue: "" as string,
     status: "draft" as "draft" | "active",
     products: [] as any[],
-    tiers: [] as { qty: number; discountPct: number }[],
+    tiers: [] as { qty: number | string; discountPct: number | string }[],
   });
 
   const handleSubmit = (submitAction: "save_draft" | "publish") => {
@@ -160,7 +160,7 @@ export default function NewBundle() {
     formDataObj.append("description", formData.description);
     formDataObj.append("bundleType", formData.bundleType);
     formDataObj.append("discountType", formData.discountType);
-    formDataObj.append("discountValue", formData.discountValue.toString());
+    formDataObj.append("discountValue", (parseFloat(String(formData.discountValue)) || 0).toString());
     formDataObj.append("status", formData.status);
     formDataObj.append("products", JSON.stringify(formData.products));
     // For volume_discount bundles, include tier configuration
@@ -381,15 +381,28 @@ export default function NewBundle() {
 
         {/* Pricing & Discount Card - Type-Specific UI */}
         {formData.bundleType === "volume_discount" ? (
-          // Volume Discount: Show Tier Configuration
           <div style={{
-            background: "#ffffff",
-            border: "1px solid #e5e7eb",
+            background: "#f0fdf4",
+            border: "1px solid #bbf7d0",
             borderRadius: "8px",
             padding: "28px 29px 37px 31px",
             maxWidth: "501px",
-            height: "auto",
+            height: "399px",
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "center",
+            alignItems: "center",
+            textAlign: "center",
+            gap: "12px",
           }}>
+            <div style={{ fontSize: "32px" }}>🏷️</div>
+            <h3 style={{ margin: 0, fontSize: "16px", fontWeight: "700", color: "#15803d" }}>
+              Quantity-Based Discounts
+            </h3>
+            <p style={{ margin: 0, fontSize: "13px", color: "#166534", lineHeight: "1.6" }}>
+              Set your discount tiers below — customers save more the more they buy.
+              <br />e.g. Buy 2 → 10% off, Buy 5 → 20% off
+            </p>
           </div>
         ) : (
           // Other Bundle Types: Show Standard Discount
@@ -439,8 +452,8 @@ export default function NewBundle() {
                 <input
                   type="number"
                   placeholder={formData.discountType === "percentage" ? "e.g., 20" : "e.g., 15"}
-                  value={formData.discountValue.toString()}
-                  onInput={(e: any) => setFormData({ ...formData, discountValue: parseFloat(e.target.value) || 0 })}
+                  value={formData.discountValue}
+                  onChange={(e: any) => setFormData({ ...formData, discountValue: e.target.value })}
                   min={0}
                   style={{
                     width: "100%",
@@ -557,7 +570,7 @@ export default function NewBundle() {
                 onClick={() => {
                   setFormData({
                     ...formData,
-                    tiers: [{ qty: 2, discountPct: 0 }],
+                    tiers: [{ qty: 2, discountPct: "" }],
                   });
                   setCurrentTierIdx(0);
                 }}
@@ -613,7 +626,7 @@ export default function NewBundle() {
                       value={formData.tiers[currentTierIdx].qty}
                       onChange={(e) => {
                         const newTiers = [...formData.tiers];
-                        newTiers[currentTierIdx].qty = parseInt(e.target.value) || 1;
+                        newTiers[currentTierIdx].qty = e.target.value;
                         setFormData({ ...formData, tiers: newTiers });
                       }}
                       min={1}
@@ -642,7 +655,7 @@ export default function NewBundle() {
                       value={formData.tiers[currentTierIdx].discountPct}
                       onChange={(e) => {
                         const newTiers = [...formData.tiers];
-                        newTiers[currentTierIdx].discountPct = parseInt(e.target.value) || 0;
+                        newTiers[currentTierIdx].discountPct = e.target.value;
                         setFormData({ ...formData, tiers: newTiers });
                       }}
                       min={0}
@@ -671,13 +684,13 @@ export default function NewBundle() {
                   <button
                     onClick={() => {
                       const currentTier = formData.tiers[currentTierIdx];
-                      if (currentTier.discountPct === 0) {
+                      if (!currentTier.discountPct || Number(currentTier.discountPct) === 0) {
                         alert("Please set a discount percentage first");
                         return;
                       }
                       setFormData({
                         ...formData,
-                        tiers: [...formData.tiers, { qty: 2, discountPct: 0 }],
+                        tiers: [...formData.tiers, { qty: 2, discountPct: "" }],
                       });
                       setCurrentTierIdx(formData.tiers.length);
                     }}
