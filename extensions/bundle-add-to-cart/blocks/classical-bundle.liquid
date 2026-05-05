@@ -369,7 +369,7 @@
           throw new Error(data.error);
         }
 
-        let bundles = data.bundles || [];
+        let bundles = (data.bundles || []).filter((b) => b.status === 'active');
         const allBundles = [...bundles];
 
         if (bundles.length === 0) {

@@ -280,12 +280,13 @@
         const response = await fetch(fetchUrl);
         const data = await response.json();
 
-        if (!data.bundles || data.bundles.length === 0) {
+        const activeBundles = (data.bundles || []).filter((b) => b.status === 'active');
+        if (activeBundles.length === 0) {
           container.style.display = 'none';
           return;
         }
 
-        const bundle = data.bundles[0];
+        const bundle = activeBundles[0];
         const branding = data.branding?.pdp || {};
 
         renderBundle(bundle, branding);

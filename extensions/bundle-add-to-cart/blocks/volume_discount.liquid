@@ -322,7 +322,7 @@
 
         if (!response.ok || data.error) throw new Error(data.error || 'Error');
 
-        const bundles = data.bundles || [];
+        const bundles = (data.bundles || []).filter((b) => b.status === 'active');
         console.log('[Volume Discount] Bundles found:', bundles.length);
 
         if (bundles.length === 0) {

@@ -121,7 +121,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
           configuration: configuration,
           products: products,
         };
-      }).filter((b: any) => b.status === "active");
+      });
 
     // Fetch product details (images, titles, prices) for all products in bundles
     const allProductIds = new Set<string>();

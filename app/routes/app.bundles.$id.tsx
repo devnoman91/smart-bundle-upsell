@@ -26,7 +26,7 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
     await requireActiveSubscription(session.shop);
 
     const bundleId = params.id ? decodeURIComponent(params.id) : undefined;
-    return { bundleId };
+    return { bundleId, shop: session.shop };
   } catch (error) {
     console.error("[BUNDLE EDIT LOADER] Auth failed:", error);
     throw error;  // Let the framework handle the redirect
@@ -102,6 +102,7 @@ export const action = async ({ request, params }: ActionFunctionArgs) => {
 export default function EditBundle() {
   const loaderData = useLoaderData<typeof loader>();
   const bundleId = loaderData?.bundleId;
+  const shop = loaderData?.shop;
   const actionData = useActionData<typeof action>();
   const submit = useSubmit();
   const { showSuccess, showError } = useToast();
@@ -114,7 +115,7 @@ export default function EditBundle() {
     description: "",
     bundleType: "bundle-add-to-cart" as string,
     discountType: "none" as "percentage" | "fixed" | "none",
-    discountValue: 0,
+    discountValue: "" as string,
     status: "draft" as any,
     products: [] as any[],
     tiers: [] as { qty: number; discountPct: number }[],
@@ -125,7 +126,7 @@ export default function EditBundle() {
 
     const fetchBundle = async () => {
       try {
-        const response = await fetch(`/api/bundles`);
+        const response = await fetch(`/api/bundles?shop=${encodeURIComponent(shop || "")}`);
         if (!response.ok) {
           throw new Error("Failed to fetch bundles");
         }
@@ -145,7 +146,7 @@ export default function EditBundle() {
           description: foundBundle.description || "",
           bundleType: (foundBundle.bundleType || "bundle-add-to-cart") as string,
           discountType: (foundBundle.discountType || "none") as "percentage" | "fixed" | "none",
-          discountValue: foundBundle.discountValue || 0,
+          discountValue: String(foundBundle.discountValue || ""),
           status: (foundBundle.status || "draft") as any,
           products: (foundBundle.products || []).map((p: any) => ({
             productId: p.productId,
@@ -164,7 +165,7 @@ export default function EditBundle() {
     };
 
     fetchBundle();
-  }, [bundleId]);
+  }, [bundleId, shop]);
 
   useEffect(() => {
     if (actionData?.success) {
@@ -190,7 +191,7 @@ export default function EditBundle() {
     formDataObj.append("description", formData.description);
     formDataObj.append("bundleType", formData.bundleType);
     formDataObj.append("discountType", formData.discountType);
-    formDataObj.append("discountValue", formData.discountValue.toString());
+    formDataObj.append("discountValue", (parseFloat(String(formData.discountValue)) || 0).toString());
     formDataObj.append("status", formData.status);
     formDataObj.append("products", JSON.stringify(formData.products));
     if (formData.bundleType === "volume_discount") {
@@ -430,8 +431,8 @@ export default function EditBundle() {
                   </label>
                   <input
                     type="number"
-                    value={formData.discountValue.toString()}
-                    onInput={(e: any) => setFormData({ ...formData, discountValue: parseFloat(e.target.value) || 0 })}
+                    value={formData.discountValue}
+                    onChange={(e: any) => setFormData({ ...formData, discountValue: e.target.value })}
                     min={0}
                     style={{
                       width: "100%",
