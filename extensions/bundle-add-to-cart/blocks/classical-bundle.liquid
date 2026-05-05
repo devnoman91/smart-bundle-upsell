@@ -243,13 +243,13 @@
   </div>
 </div>
 
-<!-- Debug Info - Only shown on errors -->
+<!-- Error message - shown when bundles fail to load -->
 <div
   id="bundle-debug"
   style="display: none; padding: 16px; background: #fef2f2; border: 1px solid #fee2e2; border-radius: 8px; color: #991b1b; font-size: 13px;"
 >
-  <strong style="display: block; margin-bottom: 8px;">Bundle Loading Issue</strong>
-  <div id="debug-content" style="white-space: pre-wrap; font-family: monospace; font-size: 12px;"></div>
+  <strong style="display: block; margin-bottom: 8px;">Unable to load bundles</strong>
+  <p style="margin: 0; font-size: 13px;" id="debug-content"></p>
 </div>
 
 <script type="application/json" id="bundle-config">
@@ -353,15 +353,6 @@
 
         if (!response.ok) {
           console.error('[Bundle Block] API request failed:', response.status, response.statusText);
-          const responseText = await response.text();
-          console.error('[Bundle Block] Response body:', responseText);
-          let debugInfo = `❌ ERROR: API returned ${response.status}\n\n`;
-          debugInfo += `Trying to fetch from: ${apiUrl}\n\n`;
-          debugInfo += 'This means:\n';
-          debugInfo += '1. The app backend might not be running\n';
-          debugInfo += '2. The app might not be installed in your store\n';
-          debugInfo += '3. There might be a connectivity issue';
-          showDebugInfo(debugInfo);
           throw new Error(`API error: ${response.status}`);
         }
 
@@ -375,56 +366,31 @@
 
         if (data.error) {
           console.error('API error:', data.error);
-          showDebugInfo(`❌ ${data.error}`);
           throw new Error(data.error);
         }
 
         let bundles = data.bundles || [];
         const allBundles = [...bundles];
 
-        // Build debug info
-        let debugInfo = `Total Bundles Available: ${allBundles.length}\n`;
-        debugInfo += `Filter Setting: ${config.discountFilter || 'all'}\n`;
-        debugInfo += `Bundle Limit: ${config.bundleLimit || 'unlimited'}\n\n`;
-
-        debugInfo += '📋 All Available Bundles:\n';
-        allBundles.forEach((b, idx) => {
-          debugInfo += `${idx + 1}. "${b.title}" - ${b.discountType} (${b.discountValue}), ${
-            b.products?.length || 0
-          } products\n`;
-        });
-
         if (bundles.length === 0) {
-          debugInfo += '\n❌ No bundles loaded from API';
-          showDebugInfo(debugInfo);
-          document.getElementById('bundles-container').innerHTML =
-            '<p style="color: #c00; font-size: 13px;">❌ No bundles available yet</p>';
+          document.getElementById('bundles-container').style.display = 'none';
           return;
         }
 
         // Apply filters from theme editor settings
-        debugInfo += '\n🔍 Applying Filters:\n';
 
         // Filter by discount type if specified
         if (config.discountFilter && config.discountFilter !== 'all') {
-          const beforeFilter = bundles.length;
           bundles = bundles.filter((b) => b.discountType === config.discountFilter);
-          debugInfo += `- Discount filter "${config.discountFilter}": ${beforeFilter} → ${bundles.length} bundles\n`;
         }
 
         // Limit number of bundles displayed
         if (config.bundleLimit) {
-          const beforeLimit = bundles.length;
           bundles = bundles.slice(0, config.bundleLimit);
-          debugInfo += `- Bundle limit ${config.bundleLimit}: ${beforeLimit} → ${bundles.length} bundles\n`;
         }
 
-        debugInfo += `\n✅ Final Display: ${bundles.length} bundles showing`;
-        console.log(debugInfo); // Log but don't show debug panel on success
-
         if (bundles.length === 0) {
-          document.getElementById('bundles-container').innerHTML =
-            '<p style="color: #c00; font-size: 13px;">⚠️ No bundles match your filter settings. Try changing to "All Discounts".</p>';
+          document.getElementById('bundles-container').style.display = 'none';
           return;
         }
 
@@ -642,15 +608,7 @@
         });
       } catch (error) {
         console.error('Error loading bundles:', error);
-        let debugInfo = '❌ ERROR LOADING BUNDLES\n\n';
-        debugInfo += 'Error: ' + error.message + '\n\n';
-        debugInfo += 'Check:\n';
-        debugInfo += '1. Is the app backend running?\n';
-        debugInfo += '2. Is the app installed in your store?\n';
-        debugInfo += '3. Check browser console (F12) for more details';
-        showDebugInfo(debugInfo);
-        document.getElementById('bundles-container').innerHTML =
-          '<p style="color: #c00; font-size: 13px;">❌ ' + error.message + '</p>';
+        document.getElementById('bundles-container').style.display = 'none';
       }
     }
 
@@ -728,6 +686,7 @@
       const payload = {
         items: productsToAdd.map((product, idx) => {
           let variantId = product.variantId || product.productId;
+          if (!variantId) return null;
           if (variantId.includes('gid://')) {
             variantId = variantId.split('/').pop();
           }
@@ -754,7 +713,7 @@
                   : '',
             },
           };
-        }),
+        }).filter(Boolean),
         sections: 'cart-drawer,cart-icon-bubble',
       };
 

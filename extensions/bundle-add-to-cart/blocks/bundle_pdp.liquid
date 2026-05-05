@@ -434,10 +434,18 @@
       btn.innerHTML = 'Adding...';
 
       const firstVariantId = bundle.products[0]?.variantId || bundle.products[0]?.productId;
+      if (!firstVariantId) {
+        btn.innerHTML = 'Product data unavailable';
+        btn.style.background = '#ef4444';
+        btn.disabled = false;
+        setTimeout(() => { btn.innerHTML = originalContent; btn.style.background = ''; }, 2000);
+        return;
+      }
       const parentId = firstVariantId.includes('gid://') ? firstVariantId.split('/').pop() : firstVariantId;
 
       const items = bundle.products.map((p, idx) => {
         let vId = p.variantId || p.productId;
+        if (!vId) return null;
         if (vId.includes('gid://')) {
           vId = vId.split('/').pop();
         }
@@ -460,7 +468,7 @@
           quantity: 1,
           properties: props,
         };
-      });
+      }).filter(Boolean);
 
       try {
         const response = await fetch('/cart/add.js', {

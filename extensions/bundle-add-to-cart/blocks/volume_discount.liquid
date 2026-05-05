@@ -534,9 +534,10 @@
         products: products,
         variantIds: products.map(p => {
           let id = p.variantId || p.productId;
+          if (!id) return null;
           if (id.includes('gid://')) return id.split('/').pop();
           return id;
-        }),
+        }).filter(Boolean),
         timestamp: Date.now()
       };
       window.bundleCart.push(bundleInfo);
