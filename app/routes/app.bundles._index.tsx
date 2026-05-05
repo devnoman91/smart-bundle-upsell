@@ -170,7 +170,16 @@ export default function BundlesList() {
 
                   {/* Discount */}
                   <div style={{ fontSize: "14px", color: "#6b7280" }}>
-                    {bundle.discountType === "percentage"
+                    {bundle.bundleType === "volume_discount"
+                      ? (() => {
+                          const tiers = bundle.configuration?.tiers;
+                          if (tiers && tiers.length > 0) {
+                            const max = Math.max(...tiers.map((t: any) => Number(t.discountPct) || 0));
+                            return `Up to ${max}% off`;
+                          }
+                          return "Volume Tiers";
+                        })()
+                      : bundle.discountType === "percentage"
                       ? `${bundle.discountValue}% Off`
                       : bundle.discountType === "fixed"
                       ? `$${bundle.discountValue} Off`

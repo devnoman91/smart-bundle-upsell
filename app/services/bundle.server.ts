@@ -208,6 +208,7 @@ export class BundleService {
           discountValue: parseFloat(fieldMap.discount_value) || 0,
           status: bundleStatus,
           products: fieldMap.products ? JSON.parse(fieldMap.products) : [],
+          configuration: fieldMap.configuration ? JSON.parse(fieldMap.configuration) : null,
         };
       })
       .filter(Boolean);
