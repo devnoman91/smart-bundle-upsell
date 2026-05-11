@@ -141,7 +141,7 @@ export async function requestPlan(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return await (billing as any).request({
     plan: planName,
-    isTest: true,
+    isTest: process.env.NODE_ENV !== "production",
     returnUrl,
   });
 }
