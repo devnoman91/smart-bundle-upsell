@@ -1,19 +1,17 @@
 import React from "react";
 import type { HeadersFunction, LoaderFunctionArgs, ActionFunctionArgs } from "react-router";
 import { Form, useLoaderData, useActionData } from "react-router";
-import { authenticate } from "../shopify.server";
 import { boundary } from "@shopify/shopify-app-react-router/server";
 import { getCurrentPlan, requestPlan, cancelPlan } from "../services/billing.server";
 import { useToast } from "../hooks/useToast";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
-  console.log("[BILLING LOADER] Starting...");
-  await authenticate.admin(request);
+  const url = new URL(request.url);
+  const justSubscribed = url.searchParams.get("subscribed") === "1";
 
   try {
     const subscription = await getCurrentPlan(request);
-    console.log("[BILLING LOADER] Got subscription:", subscription);
-    return { subscription, justSubscribed: false };
+    return { subscription, justSubscribed };
   } catch (error) {
     console.error("[BILLING LOADER] Error loading subscription:", error);
     return { subscription: null, justSubscribed: false };
@@ -208,10 +206,9 @@ export default function Billing() {
                       Subscription Active
                     </h3>
                     <p style={{ fontSize: "14px", color: "#6B7280", margin: "0" }}>
-                      Next billing: ${subscription && subscription.planName !== "free" ?
-                        subscription.planName === "kickstart" ? "5" :
-                        subscription.planName === "scale" ? "10" : "15"
-                      : "0"} on {formatDate(subscription.billingOn)}
+                      Next billing: ${subscription?.planName === "kickstart" ? "5" :
+                        subscription?.planName === "scale" ? "10" :
+                        subscription?.planName === "unlimited" ? "15" : "0"} on {formatDate(subscription?.billingOn ?? null)}
                     </p>
                   </div>
                 )}

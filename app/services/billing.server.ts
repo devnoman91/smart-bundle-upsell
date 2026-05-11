@@ -1,77 +1,106 @@
 import { authenticate, PlanName } from "../shopify.server";
 import prisma from "../db.server";
+import { redirect } from "react-router";
 
 export interface SubscriptionInfo {
   planName: PlanName | null;
   status: "active" | "pending" | "declined" | "expired" | "frozen" | "paused" | null;
   trialEndsAt: Date | null;
   billingOn: Date | null;
+  subscriptionId?: string | null;
 }
 
+const ACTIVE_SUBSCRIPTIONS_QUERY = `#graphql
+  query GetActiveSubscriptions {
+    currentAppInstallation {
+      activeSubscriptions {
+        id
+        name
+        status
+        trialDays
+        createdAt
+        currentPeriodEnd
+      }
+    }
+  }
+`;
+
+const CANCEL_SUBSCRIPTION_MUTATION = `#graphql
+  mutation CancelSubscription($id: ID!) {
+    appSubscriptionCancel(id: $id) {
+      appSubscription {
+        id
+        status
+      }
+      userErrors {
+        field
+        message
+      }
+    }
+  }
+`;
+
+const VALID_PLANS = ["kickstart", "scale", "unlimited"] as const;
+
 /**
- * Get the current plan for the shop, synced from Shopify billing API
+ * Get the current plan for the shop via direct GraphQL query.
+ * Uses activeSubscriptions sorted by createdAt DESC so plan switches
+ * always reflect the newest subscription, not the oldest active one.
  */
 export async function getCurrentPlan(request: Request): Promise<SubscriptionInfo> {
-  console.log("[getCurrentPlan] Starting...");
-  const { session, billing } = await authenticate.admin(request);
+  const { session, admin } = await authenticate.admin(request);
 
   if (!session?.shop) {
     throw new Error("No shop session found");
   }
 
-  console.log("[getCurrentPlan] Shop:", session.shop);
-  console.log("[getCurrentPlan] billing object:", !!billing);
-
-  // Check Shopify billing status for each plan
-  const plans = ["kickstart", "scale", "unlimited"] as const;
   let activePlan: SubscriptionInfo = {
     planName: null,
     status: null,
     trialEndsAt: null,
     billingOn: null,
+    subscriptionId: null,
   };
 
-  for (const planName of plans) {
-    try {
-      console.log("[getCurrentPlan] Checking plan:", planName);
-      const response = await billing.check({
-        plan: planName,
-        isTest: true,
-      });
+  try {
+    const response = await admin.graphql(ACTIVE_SUBSCRIPTIONS_QUERY);
+    const data = await response.json();
 
-      console.log("[getCurrentPlan] Plan", planName, "response:", JSON.stringify(response, null, 2));
+    const subscriptions: any[] =
+      data.data?.currentAppInstallation?.activeSubscriptions ?? [];
 
-      // Shopify returns appSubscriptions array, get the first active subscription
-      const subscription = response?.appSubscriptions?.[0];
-      console.log("[getCurrentPlan] Plan", planName, "status:", subscription?.status);
+    // Sort newest first so a plan switch always surfaces the latest subscription
+    const sorted = [...subscriptions].sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
 
-      if (subscription?.status === "ACTIVE" || subscription?.status === "PENDING") {
-        // Calculate trial end date: createdAt + trialDays
-        let trialEndsAt = null;
-        if (subscription.createdAt && subscription.trialDays) {
-          const created = new Date(subscription.createdAt);
-          trialEndsAt = new Date(created.getTime() + subscription.trialDays * 24 * 60 * 60 * 1000);
-        }
+    const match = sorted.find(
+      (sub) =>
+        VALID_PLANS.includes(sub.name?.toLowerCase() as any) &&
+        (sub.status === "ACTIVE" || sub.status === "PENDING")
+    );
 
-        activePlan = {
-          planName: planName as PlanName,
-          status: subscription.status.toLowerCase() as any,
-          trialEndsAt,
-          billingOn: subscription.currentPeriodEnd ? new Date(subscription.currentPeriodEnd) : null,
-        };
-        console.log("[getCurrentPlan] Found active plan:", activePlan);
-        break;
+    if (match) {
+      let trialEndsAt: Date | null = null;
+      if (match.createdAt && match.trialDays) {
+        const created = new Date(match.createdAt);
+        trialEndsAt = new Date(
+          created.getTime() + match.trialDays * 24 * 60 * 60 * 1000
+        );
       }
-    } catch (error) {
-      console.log("[getCurrentPlan] Error checking plan:", planName, error);
-      // Plan not yet requested or error checking
-      continue;
+
+      activePlan = {
+        planName: match.name.toLowerCase() as PlanName,
+        status: match.status.toLowerCase() as any,
+        trialEndsAt,
+        billingOn: match.currentPeriodEnd ? new Date(match.currentPeriodEnd) : null,
+        subscriptionId: match.id,
+      };
     }
+  } catch (error) {
+    console.error("[getCurrentPlan] GraphQL error:", error);
   }
 
-  console.log("[getCurrentPlan] Final activePlan:", activePlan);
-
-  // Upsert into database cache
   await prisma.subscription.upsert({
     where: { shop: session.shop },
     create: {
@@ -93,114 +122,96 @@ export async function getCurrentPlan(request: Request): Promise<SubscriptionInfo
 }
 
 /**
- * Request a plan subscription from Shopify
+ * Request a plan subscription from Shopify.
+ * billing.request() issues a redirect — do not wrap in try/catch.
  */
 export async function requestPlan(
   request: Request,
   planName: PlanName
 ): Promise<Response> {
-  console.log("[requestPlan] Starting billing request for plan:", planName);
-
   const { session, billing } = await authenticate.admin(request);
-
-  console.log("[requestPlan] billing object:", !!billing);
-  console.log("[requestPlan] billing.request method:", typeof billing?.request);
 
   if (!session?.shop) {
     throw new Error("No shop session found");
   }
 
-  console.log("[requestPlan] Shop found:", session.shop);
-
-  // Construct return URL in Shopify admin store format
-  // Format: https://admin.shopify.com/store/{shop}/apps/{app-handle}/app/billing
   const shopName = session.shop.replace(".myshopify.com", "");
-  const returnUrl = `https://admin.shopify.com/store/${shopName}/apps/smart-bundle-upsell-3/app/billing`;
+  const returnUrl = `https://admin.shopify.com/store/${shopName}/apps/smart-bundle-upsell-3/app/billing?subscribed=1`;
 
-  console.log("[requestPlan] Shop name:", shopName);
-  console.log("[requestPlan] Return URL:", returnUrl);
-  console.log("[requestPlan] Calling shopify.billing.request()...");
-
-  // billing.request() redirects and throws - don't wrap in try-catch!
-  // It returns Promise<never> and handles the redirect internally
-  return await billing.request({
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return await (billing as any).request({
     plan: planName,
     isTest: true,
-    returnUrl: returnUrl,
+    returnUrl,
   });
 }
 
 /**
- * Cancel the current plan
+ * Cancel the current plan via Shopify's appSubscriptionCancel mutation.
  */
 export async function cancelPlan(request: Request): Promise<void> {
-  const { session } = await authenticate.admin(request);
+  const { session, admin } = await authenticate.admin(request);
 
   if (!session?.shop) {
     throw new Error("No shop session found");
   }
 
-  // Get current subscription to find which plan to cancel
-  const subscription = await prisma.subscription.findUnique({
-    where: { shop: session.shop },
-  });
+  // Get the live subscription ID from Shopify
+  const response = await admin.graphql(ACTIVE_SUBSCRIPTIONS_QUERY);
+  const data = await response.json();
+  const subscriptions: any[] =
+    data.data?.currentAppInstallation?.activeSubscriptions ?? [];
 
-  if (!subscription || subscription.status === "inactive") {
+  const activeSub = subscriptions.find(
+    (sub) =>
+      VALID_PLANS.includes(sub.name?.toLowerCase() as any) &&
+      (sub.status === "ACTIVE" || sub.status === "PENDING")
+  );
+
+  if (!activeSub) {
     throw new Error("No active subscription to cancel");
   }
 
-  try {
-    // Update subscription status to cancelled in database
-    await prisma.subscription.update({
-      where: { shop: session.shop },
-      data: {
-        status: "cancelled",
-        planName: "free",
-      },
-    });
+  const cancelResponse = await admin.graphql(CANCEL_SUBSCRIPTION_MUTATION, {
+    variables: { id: activeSub.id },
+  });
+  const cancelData = await cancelResponse.json();
 
-    // Shopify automatically handles cancellation via billing API
-    // The cancellation is processed through Shopify's backend
-    console.log(`Cancelled subscription for ${session.shop}`);
-  } catch (error) {
-    console.error("Error cancelling plan:", error);
-    throw error;
+  const userErrors = cancelData.data?.appSubscriptionCancel?.userErrors ?? [];
+  if (userErrors.length > 0) {
+    const msg = userErrors.map((e: any) => e.message).join("; ");
+    throw new Error(`Failed to cancel subscription: ${msg}`);
   }
+
+  await prisma.subscription.update({
+    where: { shop: session.shop },
+    data: { status: "cancelled", planName: "free" },
+  });
 }
 
 /**
- * Ensures the shop has an active subscription.
- * First checks the database, then redirects to billing if no active plan is found.
+ * Ensures the shop has an active subscription (DB-backed check).
+ * Redirects to billing if not subscribed.
  */
-import { redirect } from "react-router";
-
 export async function requireActiveSubscription(shop: string) {
-  console.log("[requireActiveSubscription] Checking subscription for shop:", shop);
-
   try {
     const subscription = await prisma.subscription.findUnique({
       where: { shop },
     });
 
-    console.log("[requireActiveSubscription] Database subscription:", JSON.stringify(subscription, null, 2));
-
     if (!subscription) {
-      console.log("[requireActiveSubscription] No subscription in DB - redirecting to billing");
       throw redirect("/app/billing");
     }
 
     if (subscription.status !== "active" && subscription.status !== "pending") {
-      console.log("[requireActiveSubscription] Subscription status is", subscription.status, "- redirecting to billing");
       throw redirect("/app/billing");
     }
 
-    console.log("[requireActiveSubscription] ✅ Active subscription found");
     return subscription;
   } catch (error) {
     if (error instanceof Response) {
       throw error;
     }
-    console.error("[requireActiveSubscription] Error:", error);
     throw redirect("/app/billing");
   }
 }
