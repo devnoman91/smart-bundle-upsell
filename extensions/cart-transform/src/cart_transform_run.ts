@@ -107,7 +107,7 @@ export function run(input: RunInput): CartTransformRunResult {
 
           const mergeOperation: LinesMergeOperation = {
             cartLines,
-            parentVariantId,
+            parentVariantId: parentVariantId as string,
             ...(bundleTitle ? { title: bundleTitle } : {}),
             price: {
               percentageDecrease: {
@@ -129,6 +129,16 @@ export function run(input: RunInput): CartTransformRunResult {
             continue;
           }
 
+          // linesMerge only supports percentageDecrease — convert fixed to %
+          const totalPrice = bundleLines.reduce((sum, line) => {
+            const price = parseFloat(line.cost?.amountPerQuantity?.amount || "0");
+            return sum + price * line.quantity;
+          }, 0);
+
+          if (totalPrice <= 0) continue;
+
+          const discountPercent = Math.min((discountAmount / totalPrice) * 100, 100);
+
           const cartLines = bundleLines.map((line) => ({
             cartLineId: line.id,
             quantity: line.quantity,
@@ -136,11 +146,11 @@ export function run(input: RunInput): CartTransformRunResult {
 
           const mergeOperation: LinesMergeOperation = {
             cartLines,
-            parentVariantId,
+            parentVariantId: parentVariantId as string,
             ...(bundleTitle ? { title: bundleTitle } : {}),
             price: {
-              fixedPrice: {
-                amount: discountAmount.toString(),
+              percentageDecrease: {
+                value: discountPercent,
               },
             },
           };
@@ -148,9 +158,10 @@ export function run(input: RunInput): CartTransformRunResult {
           operations.push({ linesMerge: mergeOperation });
 
           console.log(
-            "[Cart Transform] Created linesMerge (fixed) for",
+            "[Cart Transform] Created linesMerge (fixed→pct) for",
             bundleType,
-            "bundle"
+            "bundle, discount%:",
+            discountPercent
           );
         }
         break;
@@ -212,7 +223,7 @@ export function run(input: RunInput): CartTransformRunResult {
 
             const mergeOperation: LinesMergeOperation = {
               cartLines,
-              parentVariantId,
+              parentVariantId: parentVariantId as string,
               ...(bundleTitle ? { title: bundleTitle } : {}),
               price: {
                 percentageDecrease: {
@@ -244,7 +255,7 @@ export function run(input: RunInput): CartTransformRunResult {
 
             const mergeOperation: LinesMergeOperation = {
               cartLines,
-              parentVariantId,
+              parentVariantId: parentVariantId as string,
               ...(bundleTitle ? { title: bundleTitle } : {}),
               price: {
                 percentageDecrease: {
