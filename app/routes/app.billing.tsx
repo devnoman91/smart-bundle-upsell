@@ -32,10 +32,16 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   console.log("[action] Intent:", intent, "Plan:", planName);
 
   if (intent === "subscribe" && planName) {
-    // requestPlan calls billing.request() which redirects and never returns
-    // Don't wrap in try-catch - let the redirect through!
     console.log("[action] Calling requestPlan...");
-    return await requestPlan(request, planName as any);
+    try {
+      return await requestPlan(request, planName as any);
+    } catch (err: any) {
+      if (err instanceof Response) throw err;
+      if (err?.message === "BILLING_UNAVAILABLE") {
+        return { error: "Billing is not available yet. Set your app to Public distribution in the Shopify Partner Dashboard first." };
+      }
+      return { error: err?.message || "Failed to start subscription." };
+    }
   }
 
   if (intent === "cancel") {
@@ -79,6 +85,7 @@ export default function Billing() {
 
   const trialDaysLeft = getTrialDaysRemaining();
   const trialProgress = trialDaysLeft === null ? 0 : Math.min((14 - trialDaysLeft) / 14 * 100, 100);
+  const billingUnavailable = subscription?.billingUnavailable === true;
 
   React.useEffect(() => {
     if (justSubscribed) {
@@ -186,6 +193,25 @@ export default function Billing() {
           </p>
         </div>
 
+        {/* Partner Dashboard distribution notice */}
+        {billingUnavailable && (
+          <div style={{ background: "#fff8e1", border: "1px solid #f59e0b", borderRadius: "8px", padding: "16px 20px", marginBottom: "32px", display: "flex", gap: "12px", alignItems: "flex-start" }}>
+            <span style={{ fontSize: "20px", flexShrink: 0 }}>⚠️</span>
+            <div>
+              <p style={{ margin: "0 0 4px 0", fontWeight: 700, fontSize: "14px", color: "#92400e" }}>
+                Billing API not available
+              </p>
+              <p style={{ margin: 0, fontSize: "13px", color: "#78350f", lineHeight: "1.6" }}>
+                Your app must be set to <strong>Public distribution</strong> in the{" "}
+                <a href="https://partners.shopify.com" target="_blank" rel="noopener noreferrer" style={{ color: "#92400e" }}>
+                  Shopify Partner Dashboard
+                </a>{" "}
+                before the Billing API is available. Go to your app → <strong>Distribution</strong> → choose <strong>Shopify App Store</strong> or <strong>Custom</strong>.
+              </p>
+            </div>
+          </div>
+        )}
+
         {/* Trial Countdown Banner */}
         {subscription?.status === "active" || subscription?.status === "pending" ? (
           <div style={{ background: "#F3F4F6", border: "2px solid #E5E7EB", borderRadius: "12px", padding: "24px", marginBottom: "48px" }}>
@@ -274,9 +300,18 @@ export default function Billing() {
                   <Form method="post">
                     <input type="hidden" name="intent" value="subscribe" />
                     <input type="hidden" name="planName" value={plan.id} />
-                    <button type="submit" style={buttonStyle}>
+                    <button
+                      type="submit"
+                      disabled={billingUnavailable}
+                      style={{ ...buttonStyle, opacity: billingUnavailable ? 0.4 : 1, cursor: billingUnavailable ? "not-allowed" : "pointer" }}
+                    >
                       Start 14-Day Free Trial
                     </button>
+                    {billingUnavailable && (
+                      <p style={{ textAlign: "center", fontSize: "12px", color: "#888", margin: "8px 0 0 0" }}>
+                        Set app to public distribution first
+                      </p>
+                    )}
                   </Form>
                 )}
               </div>

@@ -8,6 +8,7 @@ export interface SubscriptionInfo {
   trialEndsAt: Date | null;
   billingOn: Date | null;
   subscriptionId?: string | null;
+  billingUnavailable?: boolean;
 }
 
 const ACTIVE_SUBSCRIPTIONS_QUERY = `#graphql
@@ -47,11 +48,22 @@ const VALID_PLANS = ["kickstart", "scale", "unlimited"] as const;
  * Uses activeSubscriptions sorted by createdAt DESC so plan switches
  * always reflect the newest subscription, not the oldest active one.
  */
+const IS_TEST = process.env.NODE_ENV !== "production";
+
 export async function getCurrentPlan(request: Request): Promise<SubscriptionInfo> {
-  const { session, admin } = await authenticate.admin(request);
+  const { session, admin, billing } = await authenticate.admin(request);
 
   if (!session?.shop) {
     throw new Error("No shop session found");
+  }
+
+  let billingUnavailable = false;
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    await (billing as any).check({ plan: "kickstart", isTest: IS_TEST });
+  } catch (err: any) {
+    const msg: string = err?.message || JSON.stringify(err?.errorData || "");
+    if (msg.includes("public distribution")) billingUnavailable = true;
   }
 
   let activePlan: SubscriptionInfo = {
@@ -60,6 +72,7 @@ export async function getCurrentPlan(request: Request): Promise<SubscriptionInfo
     trialEndsAt: null,
     billingOn: null,
     subscriptionId: null,
+    billingUnavailable,
   };
 
   try {
@@ -95,6 +108,7 @@ export async function getCurrentPlan(request: Request): Promise<SubscriptionInfo
         trialEndsAt,
         billingOn: match.currentPeriodEnd ? new Date(match.currentPeriodEnd) : null,
         subscriptionId: match.id,
+        billingUnavailable,
       };
     }
   } catch (error) {
@@ -138,12 +152,15 @@ export async function requestPlan(
   const shopName = session.shop.replace(".myshopify.com", "");
   const returnUrl = `https://admin.shopify.com/store/${shopName}/apps/smart-bundle-upsell-3/app/billing?subscribed=1`;
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return await (billing as any).request({
-    plan: planName,
-    isTest: true,
-    returnUrl,
-  });
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return await (billing as any).request({ plan: planName, isTest: IS_TEST, returnUrl });
+  } catch (err: any) {
+    if (err instanceof Response) throw err;
+    const msg: string = err?.message || JSON.stringify(err?.errorData || "");
+    if (msg.includes("public distribution")) throw new Error("BILLING_UNAVAILABLE");
+    throw err;
+  }
 }
 
 /**
