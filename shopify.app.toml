@@ -12,24 +12,24 @@ automatically_update_urls_on_dev = true
 api_version = "2026-04"
 
   [[webhooks.subscriptions]]
-  topics = [ "app/uninstalled" ]
   uri = "/webhooks/app/uninstalled"
+  topics = [ "app/uninstalled" ]
 
   [[webhooks.subscriptions]]
-  topics = [ "app/scopes_update" ]
-  uri = "/webhooks/app/scopes_update"
-
-  [[webhooks.subscriptions]]
-  topics = [ "app_subscriptions/update" ]
   uri = "/webhooks/app/subscriptions/update"
+  topics = [ "app_subscriptions/update" ]
 
   [[webhooks.subscriptions]]
-  compliance_topics = [ "customers/data_request", "customers/redact", "shop/redact" ]
   uri = "/webhooks/gdpr"
+  compliance_topics = [ "customers/data_request", "customers/redact", "shop/redact" ]
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/scopes_update"
+  topics = [ "app/scopes_update" ]
 
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
-scopes = "read_cart_transforms,write_cart_transforms,read_metaobject_definitions,write_metaobject_definitions,read_metaobjects,write_metaobjects,read_products,write_products"
+scopes = "read_all_cart_transforms,read_cart_transforms,read_checkouts,read_discounts,read_discounts_allocator_functions,read_metaobject_definitions,read_metaobjects,read_price_rules,read_product_feeds,read_products,read_validations,write_cart_transforms,write_checkouts,write_discounts,write_discounts_allocator_functions,write_metaobject_definitions,write_metaobjects,write_price_rules,write_product_feeds,write_products,write_validations"
 
 [auth]
 redirect_urls = [
@@ -37,6 +37,11 @@ redirect_urls = [
   "https://smart-bundle-upsell.fly.dev/auth/shopify/callback",
   "https://smart-bundle-upsell.fly.dev/api/auth/callback"
 ]
+
+[app_proxy]
+url = "https://smart-bundle-upsell.fly.dev/api/bundles"
+subpath = "bundles"
+prefix = "apps"
 
 [product.metafields.app.demo_info]
 type = "single_line_text_field"
@@ -61,8 +66,3 @@ required = true
 [metaobjects.app.example.fields.description]
 name = "Description"
 type = "multi_line_text_field"
-
-[app_proxy]
-url = "/api/bundles"
-prefix = "apps"
-subpath = "bundles"
